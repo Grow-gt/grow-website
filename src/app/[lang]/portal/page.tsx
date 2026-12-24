@@ -39,6 +39,24 @@ async function Dashboard({ params }: Pick<PageProps<"/[lang]/portal">, "params">
       </h1>
       <p className="mt-4 max-w-[56ch] text-[19px] text-purple-muted">{brand(d.intro)}</p>
 
+      <Link
+        href={`/${lang}/portal/memoria/2026`}
+        className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-card bg-purple p-7 !text-white transition-transform hover:-translate-y-1"
+      >
+        <span>
+          <span className="eyebrow block text-turquoise">{lang === "es" ? "Nuevo" : "New"}</span>
+          <span className="mt-1 block font-display text-[clamp(26px,3vw,34px)] leading-tight font-extrabold">
+            {lang === "es" ? "Memoria anual 2026" : "2026 Annual Report"}
+          </span>
+          <span className="mt-1 block text-[15px] text-lilac">
+            {lang === "es"
+              ? "Lo que hicimos juntos, a quiénes llegamos y en qué se usó cada quetzal."
+              : "What we did together, who we reached and how every quetzal was used."}
+          </span>
+        </span>
+        <span className="rounded-full bg-turquoise px-5 py-2.5 font-bold text-purple">{lang === "es" ? "Ver memoria →" : "View report →"}</span>
+      </Link>
+
       {!data.donor ? (
         <div className="mt-10 rounded-card bg-lilac p-8">
           <p className="font-display text-2xl font-extrabold text-purple">{d.notDonor}</p>

@@ -183,3 +183,16 @@ html.js .reveal.is-visible {
   .report { padding-block: 0 !important; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* Memoria anual: hojas tamaño carta en pantalla e impresión. */
+.memoria .sheet {
+  padding: 56px;
+  min-height: 1056px;
+  box-shadow: 0 8px 30px rgba(70, 7, 79, 0.08);
+}
+@media print {
+  @page memoria { size: letter; margin: 0; }
+  .memoria { page: memoria; }
+  .memoria .sheet { height: 11in; min-height: 0; box-shadow: none; break-after: page; overflow: hidden; }
+  .memoria .sheet:last-child { break-after: auto; }
+}
