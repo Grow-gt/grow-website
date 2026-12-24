@@ -1,0 +1,81 @@
+import { relations } from "drizzle-orm";
+import { boolean, date, index, jsonb, numeric, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+
+/**
+ * Esquema del portal de donantes.
+ * - donors: personas u organizaciones que donan (se enlazan a Clerk por correo).
+ * - activities: cada actividad o campaña, con su informe para donantes.
+ * - donations: cada aporte registrado por el equipo en el panel.
+ */
+
+export const donors = pgTable("donors", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  /** Siempre en minúsculas: es la llave para enlazar con el login. */
+  email: text("email").notNull().unique(),
+  name: text("name").notNull(),
+  country: text("country"),
+  phone: text("phone"),
+  notes: text("notes"),
+  /** Fecha en que se le envió la invitación al portal (null = no invitado). */
+  invitedAt: timestamp("invited_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export type Photo = { src: string; alt: string };
+export type FundUse = { concept: string; amount: number; currency: Currency };
+export type Result = { label: string; value: string };
+
+export const activities = pgTable("activities", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  slug: text("slug").notNull().unique(),
+  title: text("title").notNull(),
+  date: date("date").notNull(),
+  place: text("place").notNull(),
+  /** Resumen corto (1–2 frases) para tarjetas y encabezado del informe. */
+  summary: text("summary").notNull().default(""),
+  /** Historia de la actividad; párrafos separados por una línea en blanco. */
+  story: text("story").notNull().default(""),
+  photos: jsonb("photos").$type<Photo[]>().notNull().default([]),
+  /** Resultados clave, p. ej. «Bolsas entregadas: 120». */
+  results: jsonb("results").$type<Result[]>().notNull().default([]),
+  /** En qué se usaron los fondos. */
+  fundUses: jsonb("fund_uses").$type<FundUse[]>().notNull().default([]),
+  /** Solo los informes publicados se muestran a los donantes. */
+  published: boolean("published").notNull().default(false),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const currencies = ["GTQ", "USD"] as const;
+export type Currency = (typeof currencies)[number];
+export const methods = ["transferencia", "remesa", "efectivo", "otro"] as const;
+export type Method = (typeof methods)[number];
+
+export const donations = pgTable(
+  "donations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    donorId: uuid("donor_id")
+      .notNull()
+      .references(() => donors.id, { onDelete: "cascade" }),
+    /** Actividad que financia; null = fondo general u otro destino (ver `fund`). */
+    activityId: uuid("activity_id").references(() => activities.id, { onDelete: "set null" }),
+    /** Destino cuando no es una actividad concreta: «General», «Mamás que emprenden»… */
+    fund: text("fund"),
+    amount: numeric("amount", { precision: 12, scale: 2 }).notNull(),
+    currency: text("currency").$type<Currency>().notNull(),
+    method: text("method").$type<Method>().notNull(),
+    receivedOn: date("received_on").notNull(),
+    reference: text("reference"),
+    notes: text("notes"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("donations_donor_idx").on(t.donorId), index("donations_activity_idx").on(t.activityId)],
+);
+
+export const donorsRelations = relations(donors, ({ many }) => ({ donations: many(donations) }));
+export const activitiesRelations = relations(activities, ({ many }) => ({ donations: many(donations) }));
+export const donationsRelations = relations(donations, ({ one }) => ({
+  donor: one(donors, { fields: [donations.donorId], references: [donors.id] }),
+  activity: one(activities, { fields: [donations.activityId], references: [activities.id] }),
+}));

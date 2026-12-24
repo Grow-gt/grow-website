@@ -174,3 +174,12 @@ html.js .reveal.is-visible {
 .bg-purple .brand-name {
   color: var(--color-turquoise);
 }
+
+/* Impresión / «Descargar PDF» de los informes: sin encabezados ni animaciones. */
+@media print {
+  @page { margin: 14mm; }
+  html.js .reveal { opacity: 1 !important; transform: none !important; }
+  body { font-size: 12pt; }
+  .report { padding-block: 0 !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

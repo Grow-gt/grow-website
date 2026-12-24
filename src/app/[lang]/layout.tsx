@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Figtree } from "next/font/google";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { JsonLd } from "@/components/JsonLd";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
 import { hasLocale, indexableLocales, locales, ogLocale, SITE_URL, translated } from "@/i18n/config";
@@ -75,7 +76,9 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
       <body>
         <JsonLd lang={lang} dict={dict} />
         {children}
-        <RevealOnScroll />
+        <Suspense fallback={null}>
+          <RevealOnScroll />
+        </Suspense>
       </body>
     </html>
   );

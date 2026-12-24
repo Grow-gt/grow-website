@@ -1,3 +1,4 @@
+import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse, type NextRequest } from "next/server";
 import { defaultLocale, hasLocale, LOCALE_COOKIE, locales, type Locale } from "@/i18n/config";
 
@@ -20,20 +21,35 @@ function pickLocale(request: NextRequest): Locale {
   return defaultLocale;
 }
 
-export function proxy(request: NextRequest) {
+// Portal de donantes y panel del equipo: requieren sesión (salvo las páginas de
+// ingreso y registro). La autorización fina (donante / administrador) se
+// vuelve a comprobar en cada página y Server Action.
+const isPrivate = createRouteMatcher(["/:lang/portal(.*)", "/:lang/panel(.*)"]);
+const isAuthPage = createRouteMatcher(["/:lang/portal/ingresar(.*)", "/:lang/portal/registro(.*)"]);
+
+export default clerkMiddleware(async (auth, request) => {
   const { pathname } = request.nextUrl;
 
   // Las URL con idioma nunca se redirigen: los rastreadores deben poder
   // visitar /es y /en sin importar sus cabeceras.
-  const hasPrefix = locales.some((l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`));
-  if (hasPrefix) return;
+  const lang = locales.find((l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`));
+  if (!lang) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/${pickLocale(request)}${pathname === "/" ? "" : pathname}`;
+    const response = NextResponse.redirect(url, 307);
+    response.headers.set("Vary", "Accept-Language, Cookie");
+    return response;
+  }
 
-  const url = request.nextUrl.clone();
-  url.pathname = `/${pickLocale(request)}${pathname === "/" ? "" : pathname}`;
-  const response = NextResponse.redirect(url, 307);
-  response.headers.set("Vary", "Accept-Language, Cookie");
-  return response;
-}
+  if (isPrivate(request) && !isAuthPage(request)) {
+    const { userId } = await auth();
+    if (!userId) {
+      const signIn = new URL(`/${lang}/portal/ingresar`, request.url);
+      signIn.searchParams.set("redirect_url", pathname);
+      return NextResponse.redirect(signIn);
+    }
+  }
+});
 
 export const config = {
   // Excluye internos de Next, imágenes optimizadas y cualquier archivo con

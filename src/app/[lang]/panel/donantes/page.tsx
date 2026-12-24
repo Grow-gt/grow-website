@@ -1,0 +1,79 @@
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { inviteDonor } from "@/app/[lang]/panel/actions";
+import { DonorForm } from "@/components/portal/PanelForms";
+import { PanelPage, td, th } from "@/components/portal/PanelPage";
+import { Loading } from "@/components/portal/PortalShell";
+import { hasLocale } from "@/i18n/config";
+import { formatMoney, listDonors } from "@/lib/portal";
+
+export default function Page({ params }: PageProps<"/[lang]/panel/donantes">) {
+  return (
+    <Suspense fallback={<Loading />}>
+      <Content params={params} />
+    </Suspense>
+  );
+}
+
+async function Content({ params }: Pick<PageProps<"/[lang]/panel/donantes">, "params">) {
+  const { lang } = await params;
+  if (!hasLocale(lang)) notFound();
+  const rows = await listDonors(lang);
+  return (
+    <PanelPage lang={lang} active="/donantes" title="Donantes">
+      <h2 className="mb-3 font-display text-2xl font-extrabold text-purple">Nuevo donante</h2>
+      <DonorForm lang={lang} />
+      <h2 className="mt-10 mb-3 font-display text-2xl font-extrabold text-purple">Lista ({rows.length})</h2>
+      <div className="overflow-x-auto rounded-card border border-border">
+        <table className="w-full min-w-[720px] text-left text-[15px]">
+          <thead className="bg-lilac text-sm text-purple">
+            <tr>
+              <th className={th}>Nombre</th>
+              <th className={th}>Correo</th>
+              <th className={th}>País</th>
+              <th className={th}>Donaciones</th>
+              <th className={th}>Portal</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((d) => (
+              <tr key={d.id} className="border-t border-border">
+                <td className={`${td} font-bold`}>{d.name}</td>
+                <td className={td}>{d.email}</td>
+                <td className={td}>{d.country ?? "—"}</td>
+                <td className={td}>
+                  {d.count}{" "}
+                  {d.count > 0 && (
+                    <span className="text-purple-muted">
+                      ·{" "}
+                      {(Object.entries(d.totals) as ["GTQ" | "USD", number][])
+                        .map(([c, n]) => formatMoney(n, c, lang))
+                        .join(" · ")}
+                    </span>
+                  )}
+                </td>
+                <td className={td}>
+                  <form action={inviteDonor} className="flex items-center gap-2">
+                    <input type="hidden" name="lang" value={lang} />
+                    <input type="hidden" name="id" value={d.id} />
+                    <span className="text-sm text-purple-muted">{d.invitedAt ? "Invitado" : "Sin invitar"}</span>
+                    <button type="submit" className="cursor-pointer text-sm font-bold text-purple underline">
+                      {d.invitedAt ? "Reenviar" : "Invitar"}
+                    </button>
+                  </form>
+                </td>
+              </tr>
+            ))}
+            {rows.length === 0 && (
+              <tr>
+                <td className={`${td} text-purple-muted`} colSpan={5}>
+                  Aún no hay donantes registrados.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </PanelPage>
+  );
+}
