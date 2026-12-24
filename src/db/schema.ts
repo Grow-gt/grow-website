@@ -16,6 +16,13 @@ export const donors = pgTable("donors", {
   country: text("country"),
   phone: text("phone"),
   notes: text("notes"),
+  /**
+   * Permiso para aparecer con su nombre (sin montos) en agradecimientos de
+   * informes futuros. Desactivado por defecto: sin permiso, nunca se nombra.
+   */
+  recognitionConsent: boolean("recognition_consent").notNull().default(false),
+  /** Idioma de los correos y del portal para este donante. */
+  language: text("language").$type<"es" | "en">().notNull().default("es"),
   /** Fecha en que se le envió la invitación al portal (null = no invitado). */
   invitedAt: timestamp("invited_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

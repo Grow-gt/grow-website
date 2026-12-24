@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { inviteDonor } from "@/app/[lang]/panel/actions";
+import { inviteDonor, toggleRecognition } from "@/app/[lang]/panel/actions";
 import { DonorForm } from "@/components/portal/PanelForms";
 import { PanelPage, td, th } from "@/components/portal/PanelPage";
 import { Loading } from "@/components/portal/PortalShell";
@@ -30,8 +30,9 @@ async function Content({ params }: Pick<PageProps<"/[lang]/panel/donantes">, "pa
             <tr>
               <th className={th}>Nombre</th>
               <th className={th}>Correo</th>
-              <th className={th}>País</th>
+              <th className={th}>País · idioma</th>
               <th className={th}>Donaciones</th>
+              <th className={th}>Nombre en informes</th>
               <th className={th}>Portal</th>
             </tr>
           </thead>
@@ -40,7 +41,9 @@ async function Content({ params }: Pick<PageProps<"/[lang]/panel/donantes">, "pa
               <tr key={d.id} className="border-t border-border">
                 <td className={`${td} font-bold`}>{d.name}</td>
                 <td className={td}>{d.email}</td>
-                <td className={td}>{d.country ?? "—"}</td>
+                <td className={td}>
+                  {d.country ?? "—"} · {d.language === "en" ? "English" : "Español"}
+                </td>
                 <td className={td}>
                   {d.count}{" "}
                   {d.count > 0 && (
@@ -51,6 +54,16 @@ async function Content({ params }: Pick<PageProps<"/[lang]/panel/donantes">, "pa
                         .join(" · ")}
                     </span>
                   )}
+                </td>
+                <td className={td}>
+                  <form action={toggleRecognition} className="flex items-center gap-2">
+                    <input type="hidden" name="lang" value={lang} />
+                    <input type="hidden" name="id" value={d.id} />
+                    <span className="text-sm text-purple-muted">{d.recognitionConsent ? "Con permiso" : "Anónimo"}</span>
+                    <button type="submit" className="cursor-pointer text-sm font-bold text-purple underline">
+                      Cambiar
+                    </button>
+                  </form>
                 </td>
                 <td className={td}>
                   <form action={inviteDonor} className="flex items-center gap-2">
@@ -66,7 +79,7 @@ async function Content({ params }: Pick<PageProps<"/[lang]/panel/donantes">, "pa
             ))}
             {rows.length === 0 && (
               <tr>
-                <td className={`${td} text-purple-muted`} colSpan={5}>
+                <td className={`${td} text-purple-muted`} colSpan={6}>
                   Aún no hay donantes registrados.
                 </td>
               </tr>

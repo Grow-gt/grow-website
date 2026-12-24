@@ -52,7 +52,24 @@ export function DonorForm({ lang }: { lang: Locale }) {
       </label>
       <label className={labelCls}>
         País <span className={hintCls}>(opcional)</span>
-        <input name="country" className={inputCls} placeholder="Guatemala, Estados Unidos…" />
+        <input
+          name="country"
+          className={inputCls}
+          placeholder="Guatemala, Estados Unidos…"
+          onChange={(e) => {
+            // Sugerencia: si el país es EE. UU., los correos van en inglés.
+            const v = e.target.value.toLowerCase();
+            const sel = e.target.form?.elements.namedItem("language") as HTMLSelectElement | null;
+            if (sel) sel.value = /estados unidos|ee\.? ?uu|usa|united states/.test(v) ? "en" : "es";
+          }}
+        />
+      </label>
+      <label className={labelCls}>
+        Idioma de los correos
+        <select name="language" defaultValue="es" className={inputCls}>
+          <option value="es">Español</option>
+          <option value="en">English</option>
+        </select>
       </label>
       <label className={labelCls}>
         Teléfono o WhatsApp <span className={hintCls}>(opcional)</span>
@@ -61,6 +78,13 @@ export function DonorForm({ lang }: { lang: Locale }) {
       <label className={`${labelCls} sm:col-span-2`}>
         Notas internas <span className={hintCls}>(no las ve el donante)</span>
         <textarea name="notes" rows={2} className={inputCls} />
+      </label>
+      <label className="flex items-start gap-3 text-[15px] font-bold text-purple sm:col-span-2">
+        <input type="checkbox" name="recognitionConsent" className="mt-0.5 h-5 w-5 accent-[#46074F]" />
+        <span>
+          Acepta aparecer con su nombre en agradecimientos de informes futuros
+          <span className={`block ${hintCls}`}>Sin montos. Márcalo solo si el donante dio su permiso.</span>
+        </span>
       </label>
       <label className="flex items-center gap-3 text-[15px] font-bold text-purple sm:col-span-2">
         <input type="checkbox" name="invite" defaultChecked className="h-5 w-5 accent-[#46074F]" />

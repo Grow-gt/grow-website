@@ -1,9 +1,9 @@
 // Memoria anual 2026 de Grow Together (informe para donantes, máx. ~10 páginas).
 // Fuente de las cifras: Drive › GROW › Concepcion Pinula Dic 2026 ›
 // Grow_Together_Finanzas_2026.xlsx y Grow_Together_Reporte_2026.pptx (preliminar).
-// Montos en quetzales (GTQ). Los dólares de PayPal se convierten a Q7.65 (estimado).
-// Las donaciones monetarias se agrupan por tipo de donante, sin nombres ni montos
-// individuales (privacidad); los aportes en especie sí nombran a quien los dio.
+// Montos en quetzales (GTQ) y dólares (USD) a Q7.45 por dólar (tipo de cambio neto
+// de comisiones, definido por el equipo). Sin nombres de donantes ni de voluntarios:
+// las donaciones se agrupan por tipo de donante (decisión de privacidad del equipo).
 
 type L = { es: string; en: string };
 const l = (es: string, en: string): L => ({ es, en });
@@ -11,7 +11,7 @@ const l = (es: string, en: string): L => ({ es, en });
 export const memoria = {
   year: 2026,
   status: l("Informe preliminar · cifras al 24 de diciembre de 2026", "Preliminary report · figures as of December 24, 2026"),
-  exchangeRate: 7.65,
+  exchangeRate: 7.45,
 
   cover: {
     title: l("Memoria anual 2026", "2026 Annual Report"),
@@ -54,7 +54,7 @@ export const memoria = {
       { value: "100", label: l("niñas, niños y adolescentes", "children and adolescents") },
       { value: "112", label: l("juguetes entregados", "toys handed out") },
       { value: "176", label: l("productos de refacción compartidos", "snack items shared") },
-      { value: "12", label: l("donantes y aliados que sumaron", "donors and partners who joined in") },
+      { value: "12", label: l("donantes y voluntarios que sumaron", "donors and volunteers who joined in") },
       { value: "95 %", label: l("de los gastos fue directo a la jornada", "of spending went directly to the outreach day") },
     ],
   },
@@ -119,15 +119,15 @@ export const memoria = {
     eyebrow: l("Informe financiero", "Financial report"),
     title: l("Estado de ingresos y egresos 2026", "2026 statement of income and expenses"),
     intro: l(
-      "Montos en quetzales. Los dólares recibidos por PayPal siguen en esa cuenta y se convierten a Q7.65 por dólar (estimado); el monto final se ajustará al retirarlos.",
-      "Amounts in quetzales. Dollars received through PayPal remain in that account and are converted at Q7.65 per dollar (estimated); the final amount will be adjusted when withdrawn.",
+      "Montos en quetzales y en dólares, convertidos a Q7.45 por dólar (tipo de cambio neto de comisiones). Las donaciones desde Estados Unidos se recibieron en dólares por PayPal; el resto, en quetzales.",
+      "Amounts in quetzales and U.S. dollars, converted at Q7.45 per dollar (exchange rate net of fees). Donations from the United States were received in dollars through PayPal; the rest in quetzales.",
     ),
+    /** Cada ingreso en su moneda original; la otra columna se calcula con exchangeRate. */
     income: [
-      { label: l("Donaciones de personas en Guatemala", "Donations from individuals in Guatemala"), amount: 1510 },
-      { label: l("Donaciones de empresas", "Donations from companies"), amount: 2000 },
-      { label: l("Donaciones desde EE. UU. vía PayPal (USD 344)", "Donations from the U.S. via PayPal (USD 344)"), amount: 2631.6 },
-    ],
-    reserve: { label: l("Reserva para comisiones de retiro y cambio (5 %)", "Reserve for withdrawal and exchange fees (5%)"), amount: 131.58 },
+      { label: l("Donaciones de personas en Guatemala", "Donations from individuals in Guatemala"), gtq: 1510 },
+      { label: l("Donaciones de empresas", "Donations from companies"), gtq: 2000 },
+      { label: l("Donaciones de personas en Estados Unidos (vía PayPal)", "Donations from individuals in the United States (via PayPal)"), usd: 344 },
+    ] as { label: L; gtq?: number; usd?: number }[],
     expenses: [
       { label: l("Útiles escolares", "School supplies"), amount: 3775, program: true },
       { label: l("Bolsas de víveres", "Food bags"), amount: 1460.64, program: true },
@@ -139,11 +139,11 @@ export const memoria = {
     ],
     labels: {
       income: l("Ingresos", "Income"),
-      grossIncome: l("Ingresos brutos", "Gross income"),
-      netIncome: l("Ingresos netos", "Net income"),
+      totalIncome: l("Total de ingresos", "Total income"),
+      concept: l("Concepto", "Item"),
       expenses: l("Egresos", "Expenses"),
       totalExpenses: l("Total de egresos", "Total expenses"),
-      result: l("Resultado del período", "Result for the period"),
+      result: l("Resultado del período (superávit)", "Result for the period (surplus)"),
       programs: l("Programas (directo a la jornada)", "Programs (directly to the outreach day)"),
       logistics: l("Logística", "Logistics"),
       admin: l("Administración", "Administration"),
@@ -156,15 +156,15 @@ export const memoria = {
     eyebrow: l("Aportes en especie", "In-kind gifts"),
     title: l("Más que dinero", "More than money"),
     intro: l(
-      "Personas y negocios aportaron productos y servicios. Son valores informados o de reposición: no son ingresos en efectivo y no se suman al estado de resultados.",
-      "People and businesses gave products and services. These are reported or replacement values: they are not cash income and are not added to the income statement.",
+      "Nuestros voluntarios aportaron productos y servicios. Son valores informados o de reposición: no son ingresos en efectivo y no se suman al estado de ingresos y egresos.",
+      "Our volunteers gave products and services. These are reported or replacement values: they are not cash income and are not added to the statement of income and expenses.",
     ),
     items: [
-      { label: l("Fotografía y video", "Photography and video"), amount: 600 },
-      { label: l("Fabio y Andrea · show de payaso", "Fabio and Andrea · clown show"), amount: 600 },
-      { label: l("Jenny Flores · 60 Chiky y 56 jugos Kern's", "Jenny Flores · 60 Chiky cookies and 56 Kern's juices"), amount: 206.09 },
-      { label: l("Oty · piñatas y 60 Ricitos", "Oty · piñatas and 60 Ricitos"), amount: 180 },
-      { label: l("Doña Chayito · 48 pelotas", "Doña Chayito · 48 balls"), amount: 144 },
+      { label: l("Fotografía y video de la jornada", "Photography and video of the day"), amount: 600 },
+      { label: l("Show de payaso", "Clown show"), amount: 600 },
+      { label: l("Refacción: 60 galletas y 56 jugos", "Snacks: 60 cookies and 56 juices"), amount: 206.09 },
+      { label: l("Piñatas y 60 boquitas", "Piñatas and 60 snack bags"), amount: 180 },
+      { label: l("48 pelotas", "48 balls"), amount: 144 },
     ],
     labels: {
       total: l("Total valorado en especie", "Total in-kind value"),
@@ -180,14 +180,14 @@ export const memoria = {
     eyebrow: l("Posición al cierre y transparencia", "Year-end position and transparency"),
     title: l("Cuentas claras", "Clear accounts"),
     position: [
-      { label: l("Saldo en PayPal por retirar", "PayPal balance to withdraw"), value: l("USD 344 (≈ Q2,631.60)", "USD 344 (≈ Q2,631.60)") },
-      { label: l("Reembolso pendiente por combustible adelantado", "Pending reimbursement for fuel advanced"), value: l("Q200.00", "Q200.00") },
-      { label: l("Resultado del período", "Result for the period"), value: l("−Q35.08", "−Q35.08") },
+      { label: l("Saldo en PayPal por retirar", "PayPal balance to withdraw"), value: l("US$344.00 · Q2,562.80", "US$344.00 · Q2,562.80") },
+      { label: l("Reembolso pendiente por combustible adelantado", "Pending reimbursement for fuel advanced"), value: l("Q200.00 · US$26.85", "Q200.00 · US$26.85") },
+      { label: l("Resultado del período (superávit)", "Result for the period (surplus)"), value: l("Q27.70 · US$3.72", "Q27.70 · US$3.72") },
     ],
     pendingTitle: l("Pendientes para la versión final", "Pending for the final version"),
     pending: [
       l("Confirmar la entrega de las 25 bolsas de víveres y las 25 de útiles.", "Confirm delivery of the 25 food bags and 25 school-supply bags."),
-      l("Retirar el saldo de PayPal y ajustar el tipo de cambio y la comisión reales.", "Withdraw the PayPal balance and apply the actual exchange rate and fee."),
+      l("Retirar el saldo de PayPal; el monto final en quetzales puede variar según el tipo de cambio del día.", "Withdraw the PayPal balance; the final quetzal amount may vary with the day's exchange rate."),
       l("Valorar los juguetes donados sin duplicar los comprados.", "Value the donated toys without double-counting purchased ones."),
       l("Confirmar un aporte en efectivo y pagar el reembolso de combustible.", "Confirm one cash gift and pay the fuel reimbursement."),
     ],

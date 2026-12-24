@@ -38,10 +38,13 @@ const donorSchema = z.object({
   country: optional(80),
   phone: optional(40),
   notes: optional(),
+  recognitionConsent: z.boolean(),
+  language: z.enum(["es", "en"]),
   invite: z.boolean(),
 });
 
 async function sendInvitation(email: string, lang: Locale) {
+  // `lang` = idioma del donante: el enlace lo lleva al portal en su idioma.
   const origin = (await headers()).get("origin") ?? process.env.NEXT_PUBLIC_SITE_URL ?? "https://growgt.org";
   const client = await clerkClient();
   await client.invitations.createInvitation({
@@ -61,6 +64,8 @@ export async function createDonor(_: FormState, fd: FormData): Promise<FormState
     country: fd.get("country") ?? "",
     phone: fd.get("phone") ?? "",
     notes: fd.get("notes") ?? "",
+    recognitionConsent: fd.get("recognitionConsent") === "on",
+    language: fd.get("language") === "en" ? "en" : "es",
     invite: fd.get("invite") === "on",
   });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message };
@@ -74,7 +79,7 @@ export async function createDonor(_: FormState, fd: FormData): Promise<FormState
     .values({ ...data, invitedAt: invite ? new Date() : null });
   if (invite) {
     try {
-      await sendInvitation(data.email, lang);
+      await sendInvitation(data.email, data.language);
     } catch {
       revalidatePath(`/${lang}/panel`, "layout");
       return { error: "Donante guardado, pero no se pudo enviar la invitación. Inténtalo de nuevo desde la lista." };
@@ -84,13 +89,23 @@ export async function createDonor(_: FormState, fd: FormData): Promise<FormState
   return { ok: invite ? "Donante guardado e invitación enviada." : "Donante guardado." };
 }
 
+export async function toggleRecognition(fd: FormData) {
+  const lang = langOf(fd);
+  await requireAdmin(lang);
+  const id = z.uuid().parse(fd.get("id"));
+  const donor = await db().query.donors.findFirst({ where: eq(donors.id, id) });
+  if (!donor) return;
+  await db().update(donors).set({ recognitionConsent: !donor.recognitionConsent }).where(eq(donors.id, id));
+  revalidatePath(`/${lang}/panel`, "layout");
+}
+
 export async function inviteDonor(fd: FormData) {
   const lang = langOf(fd);
   await requireAdmin(lang);
   const id = z.uuid().parse(fd.get("id"));
   const donor = await db().query.donors.findFirst({ where: eq(donors.id, id) });
   if (!donor) return;
-  await sendInvitation(donor.email, lang);
+  await sendInvitation(donor.email, donor.language);
   await db().update(donors).set({ invitedAt: new Date() }).where(eq(donors.id, id));
   revalidatePath(`/${lang}/panel`, "layout");
 }

@@ -7,6 +7,30 @@ import { brand } from "../Brand";
 import { PrintButton } from "./PrintButton";
 
 const q = (n: number, lang: Locale) => formatMoney(n, "GTQ", lang);
+const usd = (n: number, lang: Locale) => formatMoney(n, "USD", lang);
+const round2 = (n: number) => Math.round(n * 100) / 100;
+/** Un monto en ambas monedas (cada línea se redondea; los totales suman líneas). */
+const both = (line: { gtq?: number; usd?: number; amount?: number }) => {
+  const r = m.exchangeRate;
+  if (line.usd !== undefined) return { gtq: round2(line.usd * r), usd: line.usd };
+  const g = line.gtq ?? line.amount ?? 0;
+  return { gtq: g, usd: round2(g / r) };
+};
+const sum = (xs: { gtq: number; usd: number }[]) => ({
+  gtq: round2(xs.reduce((s, x) => s + x.gtq, 0)),
+  usd: round2(xs.reduce((s, x) => s + x.usd, 0)),
+});
+
+/** Fila del estado financiero con columnas GTQ y USD. */
+function Row({ label, v, lang, strong = false }: { label: string; v: { gtq: number; usd: number }; lang: Locale; strong?: boolean }) {
+  return (
+    <tr className={strong ? "font-extrabold text-purple" : "border-b border-border"}>
+      <td className="px-4 py-2.5">{label}</td>
+      <td className="px-4 py-2.5 text-right tabular-nums">{q(v.gtq, lang)}</td>
+      <td className="px-4 py-2.5 text-right tabular-nums">{usd(v.usd, lang)}</td>
+    </tr>
+  );
+}
 
 /** Una hoja del informe: en pantalla se ve como página; al imprimir ocupa una página carta. */
 function Sheet({
@@ -46,12 +70,12 @@ function H2({ children }: { children: ReactNode }) {
 }
 
 /** Barras horizontales de una sola serie (magnitud). Valor escrito junto a cada barra. */
-function Bars({ rows, lang }: { rows: { label: string; amount: number }[]; lang: Locale }) {
+function Bars({ rows, lang }: { rows: { label: string; amount: number; usd: number }[]; lang: Locale }) {
   const max = Math.max(...rows.map((r) => r.amount));
   return (
     <div role="table" aria-label="" className="flex flex-col gap-3">
       {rows.map((r) => (
-        <div key={r.label} role="row" className="grid grid-cols-[150px_1fr_96px] items-center gap-3 text-[14px]">
+        <div key={r.label} role="row" className="grid grid-cols-[150px_1fr_110px] items-center gap-3 text-[14px]">
           <span role="rowheader" className="font-bold text-ink">
             {r.label}
           </span>
@@ -60,6 +84,7 @@ function Bars({ rows, lang }: { rows: { label: string; amount: number }[]; lang:
           </span>
           <span role="cell" className="text-right font-bold text-ink tabular-nums">
             {q(r.amount, lang)}
+            <span className="block text-[12px] font-normal text-purple-muted">{usd(r.usd, lang)}</span>
           </span>
         </div>
       ))}
@@ -70,12 +95,16 @@ function Bars({ rows, lang }: { rows: { label: string; amount: number }[]; lang:
 export function Memoria({ lang, personal }: { lang: Locale; personal?: Totals }) {
   const t = (x: { es: string; en: string }) => x[lang];
   const f = m.finance;
-  const gross = f.income.reduce((s, r) => s + r.amount, 0);
-  const net = gross - f.reserve.amount;
-  const spent = f.expenses.reduce((s, r) => s + r.amount, 0);
+  const income = f.income.map((r) => ({ label: t(r.label), v: both(r) }));
+  const expenses = f.expenses.map((r) => ({ label: t(r.label), program: r.program, v: both(r) }));
+  const totalIn = sum(income.map((r) => r.v));
+  const totalOut = sum(expenses.map((r) => r.v));
+  const resultV = { gtq: round2(totalIn.gtq - totalOut.gtq), usd: round2(totalIn.usd - totalOut.usd) };
+  const spent = totalOut.gtq;
   const programs = f.expenses.filter((e) => e.program).reduce((s, r) => s + r.amount, 0);
-  const result = net - spent;
-  const inKind = m.inKind.items.reduce((s, r) => s + r.amount, 0);
+  const kind = m.inKind.items.map((r) => ({ label: t(r.label), v: both(r) }));
+  const inKindV = sum(kind.map((r) => r.v));
+  const economicV = sum([totalOut, inKindV]);
   const pct = (n: number) => `${((n / spent) * 100).toFixed(0)} %`;
   const personalEntries = Object.entries(personal ?? {}) as ["GTQ" | "USD", number][];
 
@@ -177,53 +206,38 @@ export function Memoria({ lang, personal }: { lang: Locale; personal?: Totals })
           <H2>{t(f.title)}</H2>
           <p className="mt-3 text-[13px] text-purple-muted">{t(f.intro)}</p>
           <table className="mt-6 w-full text-[15px]">
+            <thead>
+              <tr className="text-[12px] tracking-[0.12em] text-purple-muted uppercase">
+                <th className="px-4 py-2 text-left font-bold">{t(f.labels.concept)}</th>
+                <th className="px-4 py-2 text-right font-bold">GTQ</th>
+                <th className="px-4 py-2 text-right font-bold">USD</th>
+              </tr>
+            </thead>
             <tbody>
               <tr>
-                <th colSpan={2} className="bg-lilac px-4 py-2 text-left text-[13px] font-bold tracking-[0.12em] text-purple uppercase">
+                <th colSpan={3} className="bg-lilac px-4 py-2 text-left text-[13px] font-bold tracking-[0.12em] text-purple uppercase">
                   {t(f.labels.income)}
                 </th>
               </tr>
-              {f.income.map((r) => (
-                <tr key={r.label.es} className="border-b border-border">
-                  <td className="px-4 py-2.5">{t(r.label)}</td>
-                  <td className="px-4 py-2.5 text-right tabular-nums">{q(r.amount, lang)}</td>
-                </tr>
+              {income.map((r) => (
+                <Row key={r.label} label={r.label} v={r.v} lang={lang} />
               ))}
-              <tr className="border-b border-border font-bold">
-                <td className="px-4 py-2.5">{t(f.labels.grossIncome)}</td>
-                <td className="px-4 py-2.5 text-right tabular-nums">{q(gross, lang)}</td>
-              </tr>
-              <tr className="border-b border-border">
-                <td className="px-4 py-2.5">{t(f.reserve.label)}</td>
-                <td className="px-4 py-2.5 text-right tabular-nums">−{q(f.reserve.amount, lang)}</td>
-              </tr>
-              <tr className="font-extrabold text-purple">
-                <td className="px-4 py-3">{t(f.labels.netIncome)}</td>
-                <td className="px-4 py-3 text-right tabular-nums">{q(net, lang)}</td>
-              </tr>
+              <Row label={t(f.labels.totalIncome)} v={totalIn} lang={lang} strong />
               <tr>
-                <th colSpan={2} className="bg-lilac px-4 py-2 text-left text-[13px] font-bold tracking-[0.12em] text-purple uppercase">
+                <th colSpan={3} className="bg-lilac px-4 py-2 text-left text-[13px] font-bold tracking-[0.12em] text-purple uppercase">
                   {t(f.labels.expenses)}
                 </th>
               </tr>
-              {f.expenses.map((r) => (
-                <tr key={r.label.es} className="border-b border-border">
-                  <td className="px-4 py-2.5">{t(r.label)}</td>
-                  <td className="px-4 py-2.5 text-right tabular-nums">{q(r.amount, lang)}</td>
-                </tr>
+              {expenses.map((r) => (
+                <Row key={r.label} label={r.label} v={r.v} lang={lang} />
               ))}
-              <tr className="font-extrabold text-purple">
-                <td className="px-4 py-3">{t(f.labels.totalExpenses)}</td>
-                <td className="px-4 py-3 text-right tabular-nums">{q(spent, lang)}</td>
-              </tr>
+              <Row label={t(f.labels.totalExpenses)} v={totalOut} lang={lang} strong />
             </tbody>
             <tfoot>
               <tr className="bg-purple text-white">
                 <td className="px-4 py-3.5 font-extrabold">{t(f.labels.result)}</td>
-                <td className="px-4 py-3.5 text-right font-extrabold tabular-nums">
-                  {result < 0 ? "−" : ""}
-                  {q(Math.abs(result), lang)}
-                </td>
+                <td className="px-4 py-3.5 text-right font-extrabold tabular-nums">{q(resultV.gtq, lang)}</td>
+                <td className="px-4 py-3.5 text-right font-extrabold tabular-nums">{usd(resultV.usd, lang)}</td>
               </tr>
             </tfoot>
           </table>
@@ -252,7 +266,7 @@ export function Memoria({ lang, personal }: { lang: Locale; personal?: Totals })
           <div className="mt-10">
             <Bars
               lang={lang}
-              rows={[...f.expenses].sort((a, b) => b.amount - a.amount).map((r) => ({ label: t(r.label), amount: r.amount }))}
+              rows={[...expenses].sort((a, b) => b.v.gtq - a.v.gtq).map((r) => ({ label: r.label, amount: r.v.gtq, usd: r.v.usd }))}
             />
           </div>
         </Sheet>
@@ -263,22 +277,25 @@ export function Memoria({ lang, personal }: { lang: Locale; personal?: Totals })
           <H2>{t(m.inKind.title)}</H2>
           <p className="mt-3 text-[15px] text-purple-muted">{t(m.inKind.intro)}</p>
           <table className="mt-6 w-full text-[15px]">
-            <tbody>
-              {m.inKind.items.map((r) => (
-                <tr key={r.label.es} className="border-b border-border">
-                  <td className="px-4 py-2.5">{t(r.label)}</td>
-                  <td className="px-4 py-2.5 text-right tabular-nums">{q(r.amount, lang)}</td>
-                </tr>
-              ))}
-              <tr className="font-extrabold text-purple">
-                <td className="px-4 py-3">{t(m.inKind.labels.total)}</td>
-                <td className="px-4 py-3 text-right tabular-nums">{q(inKind, lang)}</td>
+            <thead>
+              <tr className="text-[12px] tracking-[0.12em] text-purple-muted uppercase">
+                <th className="px-4 py-2 text-left font-bold">{t(f.labels.concept)}</th>
+                <th className="px-4 py-2 text-right font-bold">GTQ</th>
+                <th className="px-4 py-2 text-right font-bold">USD</th>
               </tr>
+            </thead>
+            <tbody>
+              {kind.map((r) => (
+                <Row key={r.label} label={r.label} v={r.v} lang={lang} />
+              ))}
+              <Row label={t(m.inKind.labels.total)} v={inKindV} lang={lang} strong />
             </tbody>
           </table>
           <div className="mt-8 rounded-card bg-purple p-7 text-white">
             <p className="eyebrow text-turquoise">{t(m.inKind.labels.economic)}</p>
-            <p className="mt-2 font-display text-[48px] leading-none font-extrabold">{q(spent + inKind, lang)}</p>
+            <p className="mt-2 font-display text-[48px] leading-none font-extrabold">
+              {q(economicV.gtq, lang)} <span className="text-[26px] text-lilac">· {usd(economicV.usd, lang)}</span>
+            </p>
             <p className="mt-3 text-[13px] text-on-purple-muted">{t(m.inKind.labels.economicNote)}</p>
           </div>
         </Sheet>
