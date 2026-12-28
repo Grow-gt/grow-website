@@ -16,7 +16,10 @@ export const memoria = {
   cover: {
     title: l("Memoria anual 2026", "2026 Annual Report"),
     subtitle: l("Nuestro primer año creciendo juntos", "Our first year growing together"),
-    photo: { src: "/photos/hero.jpg", alt: l("Equipo y vecinos en una milpa", "Team and neighbors in a cornfield") },
+    photo: {
+      src: "/informes/memoria-2026/portada.jpg",
+      alt: l("Niñas, niños y mamás en la jornada de Concepción Pinula", "Children and moms at the Concepción Pinula outreach day"),
+    },
   },
 
   message: {
@@ -42,6 +45,42 @@ export const memoria = {
     ),
   },
 
+  why: {
+    eyebrow: l("La comunidad", "The community"),
+    title: l("¿Por qué Concepción Pinula?", "Why Concepción Pinula?"),
+    paragraphs: [
+      l(
+        "Concepción Pinula es una aldea de San José Pinula, a pocos kilómetros de la Ciudad de Guatemala. Según el Censo 2018 viven ahí 2,606 personas, y más de un tercio (943) son niñas y niños menores de 15 años.",
+        "Concepción Pinula is a village (aldea) in San José Pinula, a few kilometers from Guatemala City. According to the 2018 Census, 2,606 people live there, and more than a third (943) are children under 15.",
+      ),
+      l(
+        "El promedio del municipio esconde la realidad de la aldea: solo 1 de cada 10 hogares tiene agua entubada dentro de la vivienda (frente a 77 % en el municipio), y 28 % depende de un nacimiento o manantial. La alfabetización es de 83 %, diez puntos por debajo del municipio.",
+        "The municipal average hides what the village lives: only 1 in 10 households has piped water inside the home (versus 77% in the municipality), and 28% rely on a spring. Literacy is 83%, ten points below the municipal rate.",
+      ),
+      l(
+        "La elegimos principalmente por la necesidad que vimos y por las familias que nos abrieron la puerta. Nuestro objetivo en 2027 es seguir acompañando a la comunidad durante todo el año y, desde esa experiencia, conectar con otras comunidades.",
+        "We chose it mainly because of the need we saw and the families who opened their doors to us. Our goal for 2027 is to keep walking with this community all year and, from that experience, connect with other communities.",
+      ),
+    ],
+    photo: {
+      src: "/informes/memoria-2026/aldea.jpg",
+      alt: l("Letrero de bienvenida a la Aldea Concepción Pinula", "Welcome sign of Aldea Concepción Pinula"),
+    },
+    wide: {
+      src: "/informes/memoria-2026/cancha.jpg",
+      alt: l("Niñas, niños y familias reunidos en la cancha techada de la aldea durante la jornada", "Children and families gathered at the village's covered court during the outreach day"),
+    },
+    facts: [
+      { value: "2,606", label: l("habitantes en la aldea", "people live in the village") },
+      { value: "36 %", label: l("son menores de 15 años", "are under 15") },
+      { value: "10 %", label: l("de hogares con agua entubada en casa", "of homes have piped water inside") },
+    ],
+    sources: l(
+      "Fuentes: INE, Censo Nacional de Población y Vivienda 2018 (lugar poblado 103019; cuadros A1, A11 y B2). Porcentajes calculados por Grow Together a partir de los conteos del INE. Como referencia, SEGEPLAN (Mapa de Pobreza 2023) estima 28 % de pobreza para todo el municipio de San José Pinula; no publica datos por aldea.",
+      "Sources: INE, 2018 National Population and Housing Census (locality 103019; tables A1, A11 and B2). Percentages calculated by Grow Together from INE counts. For reference, SEGEPLAN (2023 Poverty Map) estimates 28% poverty for the whole municipality of San José Pinula; it does not publish village-level data.",
+    ),
+  },
+
   numbers: {
     eyebrow: l("2026 en cifras", "2026 in numbers"),
     title: l("Lo que hicimos posible juntos", "What we made possible together"),
@@ -53,8 +92,8 @@ export const memoria = {
       { value: "150", label: l("personas alcanzadas en nuestra primera jornada", "people reached at our first outreach day") },
       { value: "100", label: l("niñas, niños y adolescentes", "children and adolescents") },
       { value: "112", label: l("juguetes entregados", "toys handed out") },
-      { value: "176", label: l("productos de refacción compartidos", "snack items shared") },
-      { value: "12", label: l("donantes y voluntarios que sumaron", "donors and volunteers who joined in") },
+      { value: "12", label: l("voluntarios en la jornada", "volunteers at the outreach day") },
+      { value: "7", label: l("donantes que hicieron posible la jornada", "donors who made the day possible") },
       { value: "95 %", label: l("de los gastos fue directo a la jornada", "of spending went directly to the outreach day") },
     ],
   },
@@ -69,8 +108,8 @@ export const memoria = {
         "Our first community outreach day brought together about 150 people: around 100 children and adolescents and 50 adults. It was an afternoon to share joy, hope and God's love with the community's families.",
       ),
       l(
-        "Hubo juguetes para cada niña y niño, piñatas, dulces, refacción y un show de payaso. Preparamos además bolsas de víveres para familias y bolsas de útiles escolares para que más niñas y niños empiecen el ciclo escolar de enero con lo necesario.",
-        "There were toys for every child, piñatas, sweets, snacks and a clown show. We also prepared food bags for families and school-supply bags so more children can start the January school year with what they need.",
+        "Hubo juguetes para cada niña y niño, piñatas, dulces, 176 productos de refacción y un show de payaso. Preparamos además bolsas de víveres para familias y bolsas de útiles escolares para que más niñas y niños empiecen el ciclo escolar de enero con lo necesario.",
+        "There were toys for every child, piñatas, sweets, 176 snack items and a clown show. We also prepared food bags for families and school-supply bags so more children can start the January school year with what they need.",
       ),
     ],
     details: [
@@ -80,6 +119,23 @@ export const memoria = {
       { value: "35", label: l("juguetes usados en buen estado", "gently used toys") },
       { value: "25", label: l("bolsas de víveres (meta)", "food bags (goal)") },
       { value: "25", label: l("bolsas de útiles (meta)", "school-supply bags (goal)") },
+    ],
+    photo: {
+      src: "/informes/memoria-2026/utiles.jpg",
+      alt: l("Familias junto a la mesa de bolsas de útiles escolares", "Families next to the table of school-supply bags"),
+    },
+    team: {
+      src: "/informes/memoria-2026/voluntarios.jpg",
+      alt: l("Los voluntarios de Grow Together en la jornada", "Grow Together volunteers at the outreach day"),
+      caption: l(
+        "12 voluntarios hicieron posible la jornada: organización, compras, logística, refacción, fotografía y animación.",
+        "12 volunteers made the day possible: planning, shopping, logistics, snacks, photography and entertainment.",
+      ),
+    },
+    gallery: [
+      { src: "/informes/memoria-2026/pinata.jpg", alt: l("Piñata con el payaso", "Piñata with the clown") },
+      { src: "/informes/memoria-2026/bolsas.jpg", alt: l("Bolsas listas para entregar", "Bags ready to hand out") },
+      { src: "/informes/memoria-2026/viveres.jpg", alt: l("Mamás con sus bolsas de víveres", "Moms with their food bags") },
     ],
     pending: l(
       "Las entregas de víveres y útiles se confirmarán en la versión final de este informe.",
@@ -165,13 +221,18 @@ export const memoria = {
       { label: l("Refacción: 60 galletas y 56 jugos", "Snacks: 60 cookies and 56 juices"), amount: 206.09 },
       { label: l("Piñatas y 60 boquitas", "Piñatas and 60 snack bags"), amount: 180 },
       { label: l("48 pelotas", "48 balls"), amount: 144 },
+      { label: l("Combustible de los voluntarios (estimado)", "Volunteers' fuel (estimated)"), amount: 150 },
     ],
+    note: l(
+      "También nos prestaron mobiliario para la jornada; no le asignamos un valor.",
+      "Furniture was also lent to us for the day; we did not assign it a value.",
+    ),
     labels: {
       total: l("Total valorado en especie", "Total in-kind value"),
       economic: l("Valor económico total de la jornada", "Total economic value of the outreach day"),
       economicNote: l(
-        "Egresos en efectivo + aportes en especie. No incluye otros juguetes donados aún sin valorar.",
-        "Cash expenses + in-kind gifts. Does not include other donated toys not yet valued.",
+        "Egresos en efectivo + aportes en especie. No incluye el mobiliario prestado ni otros juguetes donados aún sin valorar.",
+        "Cash expenses + in-kind gifts. Does not include lent furniture or other donated toys not yet valued.",
       ),
     },
   },
@@ -201,9 +262,16 @@ export const memoria = {
   thanks: {
     title: l("Gracias por crecer con nosotros.", "Thank you for growing with us."),
     body: l(
-      "En 2027 queremos volver a las comunidades, entregar más bolsas de útiles antes del ciclo escolar y dar los primeros préstamos del fondo para mamás que emprenden. Seguiremos contándote, con evidencia, cada paso.",
-      "In 2027 we want to return to the communities, deliver more school-supply bags before the school year and make the first loans from the fund for moms who start businesses. We'll keep telling you, with evidence, every step of the way.",
+      "Esto es solo el comienzo. Seguiremos contándote, con evidencia, cada paso.",
+      "This is just the beginning. We'll keep telling you, with evidence, every step of the way.",
     ),
+    goalsTitle: l("Nuestros objetivos para 2027", "Our goals for 2027"),
+    goals: [
+      l("Seguir acompañando a la comunidad de Concepción Pinula durante todo el año.", "Keep walking alongside the Concepción Pinula community throughout the year."),
+      l("Conocer y conectar con nuevas comunidades que necesiten apoyo.", "Meet and connect with new communities that need support."),
+      l("Entregar bolsas de útiles antes del inicio del ciclo escolar.", "Deliver school-supply bags before the school year starts."),
+      l("Dar los primeros préstamos del fondo para mamás que emprenden.", "Make the first loans from the fund for moms who start businesses."),
+    ],
     contact: l("info@growgt.org · WhatsApp +502 4804 0432 · growgt.org", "info@growgt.org · WhatsApp +502 4804 0432 · growgt.org"),
   },
 } as const;

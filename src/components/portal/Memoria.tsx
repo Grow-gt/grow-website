@@ -150,54 +150,84 @@ export function Memoria({ lang, personal }: { lang: Locale; personal?: Totals })
           </div>
         </Sheet>
 
-        {/* 3 · Cifras */}
+        {/* 3 · ¿Por qué Concepción Pinula? */}
         <Sheet n={3}>
-          <Eyebrow>{t(m.numbers.eyebrow)}</Eyebrow>
-          <H2>{t(m.numbers.title)}</H2>
-          <div className="mt-8 grid grid-cols-2 gap-4">
-            {m.numbers.items.map((x, i) => (
-              <div key={i} className={`rounded-card p-6 ${i === 0 ? "bg-purple text-white" : "bg-lilac"}`}>
-                <p className={`font-display text-[52px] leading-none font-extrabold ${i === 0 ? "text-turquoise" : "text-purple"}`}>{x.value}</p>
-                <p className={`mt-2 text-[15px] font-bold ${i === 0 ? "text-lilac" : "text-purple-muted"}`}>{t(x.label)}</p>
+          <Eyebrow>{t(m.why.eyebrow)}</Eyebrow>
+          <H2>{t(m.why.title)}</H2>
+          <div className="mt-6 grid grid-cols-[1fr_210px] gap-6">
+            <div className="flex flex-col gap-4 text-[16px] leading-relaxed text-ink">
+              {m.why.paragraphs.map((p, i) => (
+                <p key={i}>{brand(t(p))}</p>
+              ))}
+            </div>
+            <figure className="relative h-[280px] overflow-hidden rounded-card bg-lilac">
+              <Image src={m.why.photo.src} alt={t(m.why.photo.alt)} fill sizes="210px" className="object-cover" />
+            </figure>
+          </div>
+          <div className="mt-6 grid grid-cols-3 gap-3">
+            {m.why.facts.map((x, i) => (
+              <div key={i} className={`rounded-card p-5 ${i === 0 ? "bg-purple text-white" : "bg-lilac"}`}>
+                <p className={`font-display text-[32px] leading-none font-extrabold ${i === 0 ? "text-turquoise" : "text-purple"}`}>{x.value}</p>
+                <p className={`mt-1.5 text-[13px] font-bold ${i === 0 ? "text-lilac" : "text-purple-muted"}`}>{t(x.label)}</p>
               </div>
             ))}
           </div>
-          <p className="mt-5 text-[13px] text-purple-muted">{t(m.numbers.note)}</p>
+          <figure className="relative mt-5 h-[200px] overflow-hidden rounded-card bg-lilac">
+            <Image src={m.why.wide.src} alt={t(m.why.wide.alt)} fill sizes="704px" className="object-cover object-[50%_60%]" />
+          </figure>
+          <p className="mt-4 text-[11px] leading-snug text-purple-muted">{t(m.why.sources)}</p>
         </Sheet>
 
-        {/* 4 · Actividad destacada */}
+        {/* 4 · La jornada */}
         <Sheet n={4}>
           <Eyebrow>{t(m.activity.eyebrow)}</Eyebrow>
           <H2>{t(m.activity.title)}</H2>
           <p className="mt-2 font-bold text-teal">{t(m.activity.meta)}</p>
-          <div className="mt-6 flex flex-col gap-4 text-[17px] leading-relaxed text-ink">
+          <div className="mt-5 flex flex-col gap-3 text-[16px] leading-relaxed text-ink">
             {m.activity.paragraphs.map((p, i) => (
               <p key={i}>{brand(t(p))}</p>
             ))}
           </div>
-          <div className="mt-8 grid grid-cols-3 gap-3">
+          <figure className="relative mt-5 h-[420px] overflow-hidden rounded-card bg-lilac">
+            <Image src={m.activity.photo.src} alt={t(m.activity.photo.alt)} fill sizes="704px" className="object-cover" />
+          </figure>
+          <div className="mt-5 grid grid-cols-6 gap-2">
             {m.activity.details.map((x, i) => (
-              <div key={i} className="rounded-card bg-lilac p-5">
-                <p className="font-display text-[36px] leading-none font-extrabold text-purple">{x.value}</p>
-                <p className="mt-1.5 text-[13px] font-bold text-purple-muted">{t(x.label)}</p>
+              <div key={i} className="rounded-[18px] bg-lilac p-3">
+                <p className="font-display text-[26px] leading-none font-extrabold text-purple">{x.value}</p>
+                <p className="mt-1 text-[11px] leading-tight font-bold text-purple-muted">{t(x.label)}</p>
               </div>
             ))}
           </div>
-          <p className="mt-5 text-[13px] text-purple-muted">{t(m.activity.pending)}</p>
+          <p className="mt-3 text-[12px] text-purple-muted">{t(m.activity.pending)}</p>
         </Sheet>
 
-        {/* 5 · Programas */}
+        {/* 5 · Cifras y voluntarios */}
         <Sheet n={5}>
-          <Eyebrow>{t(m.programs.eyebrow)}</Eyebrow>
-          <H2>{t(m.programs.title)}</H2>
-          <div className="mt-8 flex flex-col gap-4">
-            {m.programs.items.map((x, i) => (
-              <div key={i} className="rounded-card bg-lilac p-7">
-                <p className="font-display text-[26px] leading-tight font-extrabold text-purple">{t(x.title)}</p>
-                <p className="mt-2 text-[16px] leading-relaxed text-purple-muted">{t(x.body)}</p>
+          <Eyebrow>{t(m.numbers.eyebrow)}</Eyebrow>
+          <H2>{t(m.numbers.title)}</H2>
+          <div className="mt-6 grid grid-cols-3 gap-3">
+            {m.numbers.items.map((x, i) => (
+              <div key={i} className={`rounded-card p-5 ${i === 0 ? "bg-purple text-white" : "bg-lilac"}`}>
+                <p className={`font-display text-[40px] leading-none font-extrabold ${i === 0 ? "text-turquoise" : "text-purple"}`}>{x.value}</p>
+                <p className={`mt-1.5 text-[13px] leading-snug font-bold ${i === 0 ? "text-lilac" : "text-purple-muted"}`}>{t(x.label)}</p>
               </div>
             ))}
           </div>
+          <figure className="mt-5">
+            <div className="relative h-[290px] overflow-hidden rounded-card bg-lilac">
+              <Image src={m.activity.team.src} alt={t(m.activity.team.alt)} fill sizes="704px" className="object-cover" />
+            </div>
+            <figcaption className="mt-2 text-[13px] font-bold text-purple-muted">{t(m.activity.team.caption)}</figcaption>
+          </figure>
+          <div className="mt-4 grid grid-cols-3 gap-3">
+            {m.activity.gallery.map((g) => (
+              <div key={g.src} className="relative h-[150px] overflow-hidden rounded-[18px] bg-lilac">
+                <Image src={g.src} alt={t(g.alt)} fill sizes="230px" className="object-cover" />
+              </div>
+            ))}
+          </div>
+          <p className="mt-3 text-[12px] text-purple-muted">{t(m.numbers.note)}</p>
         </Sheet>
 
         {/* 6 · Estado de ingresos y egresos */}
@@ -298,6 +328,7 @@ export function Memoria({ lang, personal }: { lang: Locale; personal?: Totals })
             </p>
             <p className="mt-3 text-[13px] text-on-purple-muted">{t(m.inKind.labels.economicNote)}</p>
           </div>
+          <p className="mt-4 text-[13px] text-purple-muted">{t(m.inKind.note)}</p>
         </Sheet>
 
         {/* 9 · Posición al cierre y transparencia */}
@@ -337,10 +368,21 @@ export function Memoria({ lang, personal }: { lang: Locale; personal?: Totals })
         {/* 10 · Gracias */}
         <Sheet n={10} dark>
           <Image src="/brand/logo-white.png" alt="Grow Together (GROW)" width={1275} height={522} className="h-12 w-auto self-start" />
-          <h2 className="mt-16 font-display text-[56px] leading-[0.95] font-extrabold tracking-[-0.04em]">{t(m.thanks.title)}</h2>
-          <p className="mt-6 max-w-[52ch] text-[18px] leading-relaxed text-lilac">{t(m.thanks.body)}</p>
+          <h2 className="mt-12 font-display text-[52px] leading-[0.95] font-extrabold tracking-[-0.04em]">{t(m.thanks.title)}</h2>
+          <p className="mt-4 max-w-[52ch] text-[18px] leading-relaxed text-lilac">{t(m.thanks.body)}</p>
+          <div className="mt-8">
+            <p className="eyebrow text-turquoise">{t(m.thanks.goalsTitle)}</p>
+            <ol className="mt-3 flex flex-col gap-2.5">
+              {m.thanks.goals.map((g, i) => (
+                <li key={i} className="flex gap-3 text-[16px] text-white">
+                  <span className="font-display font-extrabold text-turquoise">{i + 1}</span>
+                  {t(g)}
+                </li>
+              ))}
+            </ol>
+          </div>
           {personalEntries.length > 0 && (
-            <div className="mt-10 rounded-card bg-white/10 p-6">
+            <div className="mt-8 rounded-card bg-white/10 p-6">
               <p className="eyebrow text-turquoise">{lang === "es" ? "Tu aporte en 2026" : "Your 2026 giving"}</p>
               <p className="mt-2 font-display text-[40px] leading-none font-extrabold">
                 {personalEntries.map(([c, n]) => formatMoney(n, c, lang)).join(" · ")}
