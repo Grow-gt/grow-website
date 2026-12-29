@@ -120,10 +120,10 @@ export function Memoria({ lang }: { lang: Locale }) {
         {/* 1 · Portada */}
         <Sheet n={1} bleed>
           <div className="relative h-[300px] overflow-hidden sm:h-[560px]">
-            <Image src={m.cover.photo.src} alt={t(m.cover.photo.alt)} fill priority sizes="816px" className="object-cover" />
+            <Image unoptimized src={m.cover.photo.src} alt={t(m.cover.photo.alt)} fill priority sizes="816px" className="object-cover" />
           </div>
           <div className="flex flex-1 flex-col px-6 pt-8 sm:px-14 sm:pt-10">
-            <Image src="/brand/logo.png" alt="Grow Together (GROW)" width={1275} height={522} className="h-12 w-auto self-start" />
+            <Image unoptimized src="/brand/logo.png" alt="Grow Together (GROW)" width={1275} height={522} className="h-12 w-auto self-start" />
             <h1 className="mt-8 font-display text-[44px] leading-[0.95] sm:text-[64px] font-extrabold tracking-[-0.04em] text-purple">{t(m.cover.title)}</h1>
             <p className="mt-3 font-display text-[26px] font-bold text-teal">{t(m.cover.subtitle)}</p>
             <p className="mt-auto text-[13px] font-bold text-purple-muted">{t(m.status)}</p>
@@ -149,21 +149,16 @@ export function Memoria({ lang }: { lang: Locale }) {
               <p className="mt-2 text-[15px] leading-relaxed text-purple-muted">{t(m.message.vision)}</p>
             </div>
           </div>
-          <div className="mt-8 grid gap-4 sm:grid-cols-[1fr_260px]">
-            <div className="rounded-card border border-border p-6">
-              <p className="font-display text-[22px] font-extrabold text-purple">{t(m.message.commitmentsTitle)}</p>
-              <ul className="mt-3 flex flex-col gap-2.5 text-[15px] text-ink">
-                {m.message.commitments.map((c, i) => (
-                  <li key={i} className="flex gap-3">
-                    <span className="font-display font-extrabold text-teal">✓</span>
-                    {t(c)}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <figure className="relative h-[220px] overflow-hidden rounded-card bg-lilac sm:h-auto">
-              <Image src={m.activity.gallery[1].src} alt={t(m.activity.gallery[1].alt)} fill sizes="260px" className="object-cover" />
-            </figure>
+          <div className="mt-6 rounded-card border border-border p-6">
+            <p className="font-display text-[22px] font-extrabold text-purple">{t(m.message.commitmentsTitle)}</p>
+            <ul className="mt-3 grid gap-x-6 gap-y-2.5 text-[15px] text-ink sm:grid-cols-2">
+              {m.message.commitments.map((c, i) => (
+                <li key={i} className="flex gap-3">
+                  <span className="font-display font-extrabold text-teal">✓</span>
+                  {t(c)}
+                </li>
+              ))}
+            </ul>
           </div>
         </Sheet>
 
@@ -178,7 +173,7 @@ export function Memoria({ lang }: { lang: Locale }) {
               ))}
             </div>
             <figure className="relative h-[220px] overflow-hidden rounded-card bg-lilac sm:h-[280px]">
-              <Image src={m.why.photo.src} alt={t(m.why.photo.alt)} fill sizes="210px" className="object-cover" />
+              <Image unoptimized src={m.why.photo.src} alt={t(m.why.photo.alt)} fill sizes="210px" className="object-cover" />
             </figure>
           </div>
           <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -190,7 +185,7 @@ export function Memoria({ lang }: { lang: Locale }) {
             ))}
           </div>
           <figure className="relative mt-5 h-[200px] overflow-hidden rounded-card bg-lilac">
-            <Image src={m.why.wide.src} alt={t(m.why.wide.alt)} fill sizes="704px" className="object-cover object-[50%_60%]" />
+            <Image unoptimized src={m.why.wide.src} alt={t(m.why.wide.alt)} fill sizes="704px" className="object-cover object-[50%_60%]" />
           </figure>
           <p className="mt-4 text-[11px] leading-snug text-purple-muted">{t(m.why.sources)}</p>
         </Sheet>
@@ -206,7 +201,7 @@ export function Memoria({ lang }: { lang: Locale }) {
             ))}
           </div>
           <figure className="relative mt-5 h-[240px] overflow-hidden sm:h-[420px] rounded-card bg-lilac">
-            <Image src={m.activity.photo.src} alt={t(m.activity.photo.alt)} fill sizes="704px" className="object-cover" />
+            <Image unoptimized src={m.activity.photo.src} alt={t(m.activity.photo.alt)} fill sizes="704px" className="object-cover" />
           </figure>
           <div className="mt-5 grid grid-cols-3 gap-2 sm:grid-cols-6">
             {m.activity.details.map((x, i) => (
@@ -232,14 +227,14 @@ export function Memoria({ lang }: { lang: Locale }) {
           </div>
           <figure className="mt-5">
             <div className="relative h-[220px] overflow-hidden rounded-card sm:h-[290px] bg-lilac">
-              <Image src={m.activity.team.src} alt={t(m.activity.team.alt)} fill sizes="704px" className="object-cover" />
+              <Image unoptimized src={m.activity.team.src} alt={t(m.activity.team.alt)} fill sizes="704px" className="object-cover" />
             </div>
             <figcaption className="mt-2 text-[13px] font-bold text-purple-muted">{t(m.activity.team.caption)}</figcaption>
           </figure>
           <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
             {m.activity.gallery.map((g) => (
               <div key={g.src} className="relative h-[100px] overflow-hidden rounded-[18px] sm:h-[150px] bg-lilac">
-                <Image src={g.src} alt={t(g.alt)} fill sizes="230px" className="object-cover" />
+                <Image unoptimized src={g.src} alt={t(g.alt)} fill sizes="230px" className="object-cover" />
               </div>
             ))}
           </div>
@@ -316,7 +311,7 @@ export function Memoria({ lang }: { lang: Locale }) {
             />
           </div>
           <figure className="relative mt-10 h-[220px] overflow-hidden rounded-card bg-lilac sm:h-[300px]">
-            <Image src={f.photo.src} alt={t(f.photo.alt)} fill sizes="704px" className="object-cover" />
+            <Image unoptimized src={f.photo.src} alt={t(f.photo.alt)} fill sizes="704px" className="object-cover" />
           </figure>
         </Sheet>
 
@@ -349,13 +344,13 @@ export function Memoria({ lang }: { lang: Locale }) {
           </div>
           <p className="mt-4 text-[13px] text-purple-muted">{t(m.inKind.note)}</p>
           <figure className="relative mt-5 h-[200px] overflow-hidden rounded-card bg-lilac sm:h-[190px]">
-            <Image src={m.inKind.photo.src} alt={t(m.inKind.photo.alt)} fill sizes="704px" className="object-cover object-[50%_58%]" />
+            <Image unoptimized src={m.inKind.photo.src} alt={t(m.inKind.photo.alt)} fill sizes="704px" className="object-cover object-[50%_58%]" />
           </figure>
         </Sheet>
 
         {/* 9 · Gracias */}
         <Sheet n={9} dark>
-          <Image src="/brand/logo-white.png" alt="Grow Together (GROW)" width={1275} height={522} className="h-12 w-auto self-start" />
+          <Image unoptimized src="/brand/logo-white.png" alt="Grow Together (GROW)" width={1275} height={522} className="h-12 w-auto self-start" />
           <h2 className="mt-12 font-display text-[38px] leading-[0.95] sm:text-[52px] font-extrabold tracking-[-0.04em]">{t(m.thanks.title)}</h2>
           <p className="mt-4 max-w-[52ch] text-[18px] leading-relaxed text-lilac">{t(m.thanks.body)}</p>
           <div className="mt-8">

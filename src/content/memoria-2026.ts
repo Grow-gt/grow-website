@@ -37,8 +37,8 @@ export const memoria = {
       ),
     ],
     mission: l(
-      "Crear e impulsar oportunidades para personas, familias y comunidades vulnerables de Guatemala, acompañando su desarrollo integral desde lo que cada comunidad ya es, de la mano de aliados que quieren sumar.",
-      "To create and expand opportunities for vulnerable people, families and communities in Guatemala, walking alongside their holistic development from who each community already is, together with partners who want to help.",
+      "Reflejar el amor de Jesús a través del servicio y el acompañamiento integral a niños, jóvenes, familias y comunidades en situación de vulnerabilidad, fortaleciendo su fe, restaurando su esperanza y generando oportunidades de desarrollo espiritual, educativo, emocional, social y económico que les permitan vivir con dignidad y propósito.",
+      "To reflect the love of Jesus through service and holistic accompaniment of children, young people, families and communities in vulnerable situations, strengthening their faith, restoring their hope and creating opportunities for spiritual, educational, emotional, social and economic development that allow them to live with dignity and purpose.",
     ),
     commitmentsTitle: l("Nuestros compromisos", "Our commitments"),
     commitments: [
@@ -48,8 +48,8 @@ export const memoria = {
       l("Cero gastos administrativos: el equipo trabaja como voluntario.", "Zero administrative costs: the team works as volunteers."),
     ],
     vision: l(
-      "Comunidades guatemaltecas que crecen con sus propias fuerzas, conectadas con una red de personas e instituciones que las acompañan.",
-      "Guatemalan communities that grow on their own strength, connected to a network of people and institutions that walk with them.",
+      "Ser una organización que inspire y promueva la transformación integral de vidas y comunidades, donde cada persona reconozca y desarrolle su potencial, construya un futuro digno, sostenible y lleno de esperanza, convirtiéndose en un agente de cambio para las futuras generaciones.",
+      "To be an organization that inspires and promotes the holistic transformation of lives and communities, where each person recognizes and develops their potential and builds a dignified, sustainable and hope-filled future, becoming an agent of change for future generations.",
     ),
   },
 
@@ -66,8 +66,8 @@ export const memoria = {
         "The municipal average hides what the village lives: only 1 in 10 households has piped water inside the home (versus 77% in the municipality), and 28% rely on a spring. Literacy is 83%, ten points below the municipal rate.",
       ),
       l(
-        "La elegimos principalmente por la necesidad que vimos y por las familias que nos abrieron la puerta. Nuestro objetivo en 2027 es seguir acompañando a la comunidad durante todo el año y, desde esa experiencia, conectar con otras comunidades.",
-        "We chose it mainly because of the need we saw and the families who opened their doors to us. Our goal for 2027 is to keep walking with this community all year and, from that experience, connect with other communities.",
+        "La elegimos principalmente por la necesidad que vimos y por las familias que nos abrieron la puerta. Desde esta primera experiencia queremos seguir conectando con comunidades que necesitan apoyo.",
+        "We chose it mainly because of the need we saw and the families who opened their doors to us. Building on this first experience, we want to keep connecting with communities that need support.",
       ),
     ],
     photo: {
@@ -208,15 +208,15 @@ export const memoria = {
       alt: l("Voluntarias preparan la mesa de refacción", "Volunteers set up the snack table"),
     },
     note: l(
-      "También nos prestaron mobiliario para la jornada; no le asignamos un valor.",
-      "Furniture was also lent to us for the day; we did not assign it a value.",
+      "* No asignamos valor al mobiliario que nos prestaron ni a los juguetes donados, porque algunos eran usados.",
+      "* We did not assign a value to the furniture lent to us or to the donated toys, because some of them were used.",
     ),
     labels: {
       total: l("Total valorado en especie", "Total in-kind value"),
       economic: l("Valor económico total de la jornada", "Total economic value of the outreach day"),
       economicNote: l(
-        "Egresos en efectivo + aportes en especie. No incluye el mobiliario prestado ni los juguetes donados, a los que no asignamos valor.",
-        "Cash expenses + in-kind gifts. Does not include the lent furniture or the donated toys, which we did not assign a value to.",
+        "Egresos en efectivo + aportes en especie.*",
+        "Cash expenses + in-kind gifts.*",
       ),
     },
   },
@@ -229,9 +229,8 @@ export const memoria = {
     ),
     goalsTitle: l("Nuestros objetivos para 2027", "Our goals for 2027"),
     goals: [
-      l("Seguir acompañando a la comunidad de Concepción Pinula durante todo el año.", "Keep walking alongside the Concepción Pinula community throughout the year."),
       l("Conocer y conectar con nuevas comunidades que necesiten apoyo.", "Meet and connect with new communities that need support."),
-      l("Entregar bolsas de útiles antes del inicio del ciclo escolar.", "Deliver school-supply bags before the school year starts."),
+      l("Realizar una campaña para comprar mochilas a inicios de febrero.", "Run a campaign to buy backpacks in early February."),
       l("Dar los primeros préstamos del fondo para mamás que emprenden.", "Make the first loans from the fund for moms who start businesses."),
     ],
     contact: l("info@growgt.org · WhatsApp +502 4804 0432 · growgt.org", "info@growgt.org · WhatsApp +502 4804 0432 · growgt.org"),
