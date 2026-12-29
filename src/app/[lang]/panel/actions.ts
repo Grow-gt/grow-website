@@ -7,6 +7,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { activities, currencies, db, donations, donors, methods, type FundUse, type Photo, type Result } from "@/db";
+import { countryOf, phoneOf } from "@/content/countries";
 import { hasLocale, type Locale } from "@/i18n/config";
 import { requireAdmin } from "@/lib/portal";
 
@@ -32,15 +33,34 @@ const optional = (max = 2000) =>
 
 // ── Donantes ─────────────────────────────────────────────────────────────────
 
+/** Destino de una donación: "activity:<uuid>" o "fund:<nombre>". */
+function parseDestination(destination: string) {
+  const [kind, ...rest] = destination.split(":");
+  const value = rest.join(":").trim();
+  const activityId = kind === "activity" && z.uuid().safeParse(value).success ? value : null;
+  const fund = kind === "fund" && value ? value.slice(0, 80) : null;
+  return { activityId, fund };
+}
+
+// El nombre es opcional: si el equipo solo precarga el correo, lo completa el donante al entrar.
 const donorSchema = z.object({
-  name: text(160).min(2, "Escribe el nombre del donante."),
+  name: text(160),
   email: z.email("Revisa el correo.").transform((v) => v.toLowerCase()),
-  country: optional(80),
-  phone: optional(40),
+  country: z.string().nullable(),
+  phone: z.string().nullable(),
   notes: optional(),
   recognitionConsent: z.boolean(),
   language: z.enum(["es", "en"]),
   invite: z.boolean(),
+});
+
+/** Primer aporte opcional al registrar al donante (precarga). */
+const firstDonationSchema = z.object({
+  destination: z.string(),
+  amount: z.coerce.number().positive("El monto debe ser mayor que cero.").max(10_000_000),
+  currency: z.enum(currencies),
+  method: z.enum(methods),
+  receivedOn: z.iso.date("Revisa la fecha del aporte."),
 });
 
 async function sendInvitation(email: string, lang: Locale) {
@@ -61,8 +81,8 @@ export async function createDonor(_: FormState, fd: FormData): Promise<FormState
   const parsed = donorSchema.safeParse({
     name: fd.get("name") ?? "",
     email: fd.get("email") ?? "",
-    country: fd.get("country") ?? "",
-    phone: fd.get("phone") ?? "",
+    country: countryOf(fd.get("country")),
+    phone: phoneOf(fd),
     notes: fd.get("notes") ?? "",
     recognitionConsent: fd.get("recognitionConsent") === "on",
     language: fd.get("language") === "en" ? "en" : "es",
@@ -71,12 +91,37 @@ export async function createDonor(_: FormState, fd: FormData): Promise<FormState
   if (!parsed.success) return { error: parsed.error.issues[0]?.message };
   const { invite, ...data } = parsed.data;
 
+  if (data.name && data.name.length < 2) return { error: "Revisa el nombre (o déjalo vacío para que lo complete el donante)." };
+
+  // Aporte opcional: solo si se escribió un monto.
+  let first: (Omit<z.infer<typeof firstDonationSchema>, "destination" | "amount"> & {
+    amount: string;
+    activityId: string | null;
+    fund: string | null;
+  }) | null = null;
+  if (String(fd.get("amount") ?? "").trim()) {
+    const d = firstDonationSchema.safeParse({
+      destination: fd.get("destination") ?? "",
+      amount: fd.get("amount"),
+      currency: fd.get("currency"),
+      method: fd.get("method"),
+      receivedOn: fd.get("receivedOn"),
+    });
+    if (!d.success) return { error: d.error.issues[0]?.message };
+    const { destination, amount, ...rest } = d.data;
+    const dest = parseDestination(destination);
+    if (!dest.activityId && !dest.fund) return { error: "Elige a qué actividad o fondo va el aporte." };
+    first = { ...rest, ...dest, amount: amount.toFixed(2) };
+  }
+
   const exists = await db().query.donors.findFirst({ where: eq(donors.email, data.email) });
   if (exists) return { error: "Ya existe un donante con ese correo." };
 
-  await db()
+  const [created] = await db()
     .insert(donors)
-    .values({ ...data, invitedAt: invite ? new Date() : null });
+    .values({ ...data, invitedAt: invite ? new Date() : null })
+    .returning({ id: donors.id });
+  if (first) await db().insert(donations).values({ ...first, donorId: created.id });
   if (invite) {
     try {
       await sendInvitation(data.email, data.language);
@@ -86,7 +131,8 @@ export async function createDonor(_: FormState, fd: FormData): Promise<FormState
     }
   }
   revalidatePath(`/${lang}/panel`, "layout");
-  return { ok: invite ? "Donante guardado e invitación enviada." : "Donante guardado." };
+  const parts = ["Donante guardado", first ? "con su aporte" : "", invite ? "e invitación enviada" : ""].filter(Boolean);
+  return { ok: `${parts.join(" ")}.` };
 }
 
 export async function toggleRecognition(fd: FormData) {
@@ -130,11 +176,7 @@ export async function createDonation(_: FormState, fd: FormData): Promise<FormSt
   if (!parsed.success) return { error: parsed.error.issues[0]?.message };
   const { destination, amount, ...data } = parsed.data;
 
-  // destino: "activity:<uuid>" o "fund:<nombre>"
-  const [kind, ...rest] = destination.split(":");
-  const value = rest.join(":").trim();
-  const activityId = kind === "activity" && z.uuid().safeParse(value).success ? value : null;
-  const fund = kind === "fund" && value ? value.slice(0, 80) : null;
+  const { activityId, fund } = parseDestination(destination);
   if (!activityId && !fund) return { error: "Elige a qué actividad o fondo va la donación." };
 
   await db()

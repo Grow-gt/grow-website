@@ -12,8 +12,10 @@ export const donors = pgTable("donors", {
   id: uuid("id").primaryKey().defaultRandom(),
   /** Siempre en minúsculas: es la llave para enlazar con el login. */
   email: text("email").notNull().unique(),
-  name: text("name").notNull(),
+  /** Vacío si el equipo solo precargó el correo: lo completa el donante al entrar. */
+  name: text("name").notNull().default(""),
   country: text("country"),
+  /** Con código de país, p. ej. «+502 5555 1234». */
   phone: text("phone"),
   notes: text("notes"),
   /**
@@ -25,6 +27,8 @@ export const donors = pgTable("donors", {
   language: text("language").$type<"es" | "en">().notNull().default("es"),
   /** Fecha en que se le envió la invitación al portal (null = no invitado). */
   invitedAt: timestamp("invited_at", { withTimezone: true }),
+  /** Cuándo completó su perfil y la encuesta de bienvenida (null = pendiente). */
+  onboardedAt: timestamp("onboarded_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

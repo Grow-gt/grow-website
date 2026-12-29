@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
+import { setLanguage } from "@/app/[lang]/portal/actions";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 
@@ -32,6 +33,32 @@ function ActiveLinks({ links }: { links: NavLink[] }) {
   return <Links links={links} active={usePathname()} />;
 }
 
+/**
+ * Botón ES/EN: guarda el idioma en la ficha del donante y abre la misma página
+ * en el otro idioma (portal, memoria e informes).
+ */
+function LangSwitch({ lang, from }: { lang: Locale; from: string }) {
+  const to: Locale = lang === "es" ? "en" : "es";
+  return (
+    <form action={setLanguage}>
+      <input type="hidden" name="lang" value={to} />
+      <input type="hidden" name="from" value={from} />
+      <button
+        type="submit"
+        lang={to}
+        aria-label={to === "en" ? "View the portal in English" : "Ver el portal en español"}
+        className="cursor-pointer rounded-full border-2 border-border px-3 py-1.5 text-[13px] font-bold tracking-[0.08em] text-purple transition-colors hover:border-purple"
+      >
+        {to.toUpperCase()}
+      </button>
+    </form>
+  );
+}
+
+function ActiveLangSwitch({ lang }: { lang: Locale }) {
+  return <LangSwitch lang={lang} from={usePathname()} />;
+}
+
 /** Encabezado del portal y del panel: logo, secciones y menú de la cuenta. */
 export function PortalHeader({ lang, t, isAdmin }: { lang: Locale; t: Dictionary["portal"]["nav"]; isAdmin: boolean }) {
   const links: NavLink[] = [
@@ -50,6 +77,9 @@ export function PortalHeader({ lang, t, isAdmin }: { lang: Locale; t: Dictionary
         <nav className="flex items-center gap-2">
           <Suspense fallback={<Links links={links} />}>
             <ActiveLinks links={links} />
+          </Suspense>
+          <Suspense fallback={<LangSwitch lang={lang} from={`/${lang}/portal`} />}>
+            <ActiveLangSwitch lang={lang} />
           </Suspense>
           <div className="ml-2 flex h-9 w-9 items-center justify-center">
             <UserButton />

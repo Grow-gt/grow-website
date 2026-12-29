@@ -5,7 +5,7 @@ import { Loading } from "@/components/portal/PortalShell";
 import { Report } from "@/components/portal/Report";
 import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
-import { getReport } from "@/lib/portal";
+import { getReport, requireDonorReady } from "@/lib/portal";
 
 export default function Page({ params }: PageProps<"/[lang]/portal/informes/[slug]">) {
   return (
@@ -18,6 +18,7 @@ export default function Page({ params }: PageProps<"/[lang]/portal/informes/[slu
 async function Content({ params }: Pick<PageProps<"/[lang]/portal/informes/[slug]">, "params">) {
   const { lang, slug } = await params;
   if (!hasLocale(lang)) notFound();
+  await requireDonorReady(lang, `/portal/informes/${encodeURIComponent(slug)}`);
   const [{ portal: t }, data] = await Promise.all([getDictionary(lang), getReport(lang, slug)]);
   if (!data) {
     return (

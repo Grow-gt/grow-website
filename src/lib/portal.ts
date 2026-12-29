@@ -52,11 +52,29 @@ function sumByCurrency(rows: { amount: string; currency: Currency }[]): Totals {
 
 // ── Encuesta de bienvenida ───────────────────────────────────────────────────
 
-/** Encuesta de quien tiene la sesión abierta (null = nunca la ha visto). */
-export async function getMySurvey(lang: Locale) {
+/** Ficha de donante y encuesta de quien tiene la sesión abierta (para la bienvenida). */
+export async function getOnboarding(lang: Locale) {
   const viewer = await requireViewer(lang);
-  const survey = await db().query.surveys.findFirst({ where: eq(surveys.email, viewer.email) });
-  return { viewer, survey: survey ?? null };
+  const [donor, survey] = await Promise.all([
+    db().query.donors.findFirst({ where: eq(donors.email, viewer.email) }),
+    db().query.surveys.findFirst({ where: eq(surveys.email, viewer.email) }),
+  ]);
+  return { viewer, donor: donor ?? null, survey: survey ?? null };
+}
+
+/**
+ * Para las páginas del donante (no del equipo):
+ * 1. Las muestra en el idioma que eligió (si entra por /es y prefiere inglés, va a /en).
+ * 2. Mientras no complete su perfil y la encuesta, lo lleva a la bienvenida.
+ * `path` es la ruta sin idioma, p. ej. "/portal/memoria/2026".
+ */
+export async function requireDonorReady(lang: Locale, path: string): Promise<Viewer> {
+  const { viewer, donor, survey } = await getOnboarding(lang);
+  if (viewer.isAdmin) return viewer;
+  if (donor && donor.language !== lang) redirect(`/${donor.language}${path}`);
+  const done = survey && !survey.skipped && (!donor || donor.onboardedAt);
+  if (!done) redirect(`/${lang}/portal/bienvenida`);
+  return viewer;
 }
 
 /** Todas las respuestas, con el nombre del donante si el correo está registrado (solo equipo). */
@@ -67,7 +85,7 @@ export async function listSurveys(lang: Locale) {
     db().query.donors.findMany({ columns: { email: true, name: true } }),
   ]);
   const names = new Map(people.map((p) => [p.email, p.name]));
-  return rows.map((r) => ({ ...r, donorName: names.get(r.email) ?? null }));
+  return rows.map((r) => ({ ...r, donorName: names.get(r.email) || null }));
 }
 
 // ── Donante ──────────────────────────────────────────────────────────────────

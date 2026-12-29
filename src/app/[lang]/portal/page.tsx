@@ -1,14 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { brand } from "@/components/Brand";
 import { Loading } from "@/components/portal/PortalShell";
 import { contactEmail } from "@/content/home";
-import { surveyText } from "@/content/survey";
 import { hasLocale, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
-import { formatDate, formatMoney, getDonorDashboard, getMySurvey, type Totals } from "@/lib/portal";
+import { formatDate, formatMoney, getDonorDashboard, requireDonorReady, type Totals } from "@/lib/portal";
 
 export default function Page({ params }: PageProps<"/[lang]/portal">) {
   return (
@@ -27,9 +26,9 @@ function TotalsLine({ totals, lang }: { totals: Totals; lang: Locale }) {
 async function Dashboard({ params }: Pick<PageProps<"/[lang]/portal">, "params">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
-  const [{ portal: t }, data, { survey }] = await Promise.all([getDictionary(lang), getDonorDashboard(lang), getMySurvey(lang)]);
-  // Primera vez: se abre la encuesta de bienvenida (el equipo no la necesita).
-  if (!survey && !data.viewer.isAdmin) redirect(`/${lang}/portal/bienvenida`);
+  // En su idioma, y la primera vez a la bienvenida (perfil + encuesta). El equipo no la necesita.
+  await requireDonorReady(lang, "/portal");
+  const [{ portal: t }, data] = await Promise.all([getDictionary(lang), getDonorDashboard(lang)]);
   const d = t.dashboard;
   const name = data.donor?.name || data.viewer.name;
 
@@ -59,19 +58,6 @@ async function Dashboard({ params }: Pick<PageProps<"/[lang]/portal">, "params">
         </span>
         <span className="rounded-full bg-turquoise px-5 py-2.5 font-bold text-purple">{lang === "es" ? "Ver memoria →" : "View report →"}</span>
       </Link>
-
-      {survey?.skipped && (
-        <Link
-          href={`/${lang}/portal/bienvenida`}
-          className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-card border-2 border-border p-6 !text-purple transition-colors hover:bg-lilac"
-        >
-          <span>
-            <span className="block font-display text-xl font-extrabold">{surveyText.reminderTitle[lang]}</span>
-            <span className="text-[15px] text-purple-muted">{surveyText.reminderBody[lang]}</span>
-          </span>
-          <span className="font-bold">{surveyText.reminderCta[lang]}</span>
-        </Link>
-      )}
 
       {!data.donor ? (
         <div className="mt-10 rounded-card bg-lilac p-8">

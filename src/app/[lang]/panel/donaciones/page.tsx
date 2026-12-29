@@ -53,7 +53,7 @@ async function Content({ params }: Pick<PageProps<"/[lang]/panel/donaciones">, "
               <tr key={r.id} className="border-t border-border">
                 <td className={`${td} whitespace-nowrap`}>{formatDate(r.receivedOn, lang)}</td>
                 <td className={td}>
-                  <span className="font-bold">{r.donor.name}</span>
+                  <span className="font-bold">{r.donor.name || r.donor.email}</span>
                   <br />
                   <span className="text-sm text-purple-muted">{r.donor.email}</span>
                 </td>

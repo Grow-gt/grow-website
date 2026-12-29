@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef } from "react";
 import { createDonation, createDonor, saveActivity, type FormState } from "@/app/[lang]/panel/actions";
 import type { Locale } from "@/i18n/config";
+import { CountryPhone } from "./CountryPhone";
 
 export const inputCls =
   "w-full rounded-xl border-2 border-border bg-white px-4 py-3 text-[16px] text-ink outline-none focus:border-purple";
@@ -36,45 +37,106 @@ function useResetOnOk(state: FormState) {
   return ref;
 }
 
-export function DonorForm({ lang }: { lang: Locale }) {
+/** Opciones de destino de una donación: actividades y fondos. */
+function DestinationOptions({ activities, funds }: { activities: { id: string; title: string }[]; funds: string[] }) {
+  return (
+    <>
+      {activities.length > 0 && (
+        <optgroup label="Actividades">
+          {activities.map((a) => (
+            <option key={a.id} value={`activity:${a.id}`}>
+              {a.title}
+            </option>
+          ))}
+        </optgroup>
+      )}
+      <optgroup label="Fondos">
+        {funds.map((f) => (
+          <option key={f} value={`fund:${f}`}>
+            {f}
+          </option>
+        ))}
+      </optgroup>
+    </>
+  );
+}
+
+export function DonorForm({
+  lang,
+  activities,
+  funds,
+}: {
+  lang: Locale;
+  activities: { id: string; title: string }[];
+  funds: string[];
+}) {
   const [state, action, pending] = useActionState(createDonor, {});
   const ref = useResetOnOk(state);
+  const today = new Date().toISOString().slice(0, 10);
   return (
     <form ref={ref} action={action} className="grid gap-4 rounded-card bg-lilac p-6 sm:grid-cols-2">
       <input type="hidden" name="lang" value={lang} />
-      <label className={labelCls}>
-        Nombre
-        <input name="name" required className={inputCls} />
-      </label>
+      <p className="text-[15px] text-purple-muted sm:col-span-2">
+        Basta con el correo: al entrar por primera vez, el donante completa su nombre, país, teléfono e idioma, y
+        responde la encuesta de bienvenida.
+      </p>
       <label className={labelCls}>
         Correo
         <input name="email" type="email" required className={inputCls} />
       </label>
       <label className={labelCls}>
-        País <span className={hintCls}>(opcional)</span>
-        <input
-          name="country"
-          className={inputCls}
-          placeholder="Guatemala, Estados Unidos…"
-          onChange={(e) => {
-            // Sugerencia: si el país es EE. UU., los correos van en inglés.
-            const v = e.target.value.toLowerCase();
-            const sel = e.target.form?.elements.namedItem("language") as HTMLSelectElement | null;
-            if (sel) sel.value = /estados unidos|ee\.? ?uu|usa|united states/.test(v) ? "en" : "es";
-          }}
-        />
-      </label>
-      <label className={labelCls}>
-        Idioma de los correos
+        Idioma del portal y los correos
         <select name="language" defaultValue="es" className={inputCls}>
           <option value="es">Español</option>
           <option value="en">English</option>
         </select>
       </label>
       <label className={labelCls}>
-        Teléfono o WhatsApp <span className={hintCls}>(opcional)</span>
-        <input name="phone" className={inputCls} />
+        Nombre <span className={hintCls}>(opcional)</span>
+        <input name="name" className={inputCls} />
       </label>
+      <div className="hidden sm:block" />
+      <CountryPhone lang="es" optionalHint="(opcional)" />
+
+      <fieldset className="grid gap-4 rounded-xl border-2 border-border p-4 sm:col-span-2 sm:grid-cols-2">
+        <legend className="px-2 text-sm font-bold text-purple">
+          Aporte <span className={hintCls}>(opcional: déjalo vacío si lo registras después en Donaciones)</span>
+        </legend>
+        <label className={labelCls}>
+          Monto
+          <input name="amount" type="number" min="0.01" step="0.01" className={inputCls} />
+        </label>
+        <label className={labelCls}>
+          Moneda
+          <select name="currency" defaultValue="GTQ" className={inputCls}>
+            <option value="GTQ">Quetzales (GTQ)</option>
+            <option value="USD">Dólares (USD)</option>
+          </select>
+        </label>
+        <label className={labelCls}>
+          Destino
+          <select name="destination" defaultValue="" className={inputCls}>
+            <option value="" disabled>
+              ¿A qué actividad o fondo va?
+            </option>
+            <DestinationOptions activities={activities} funds={funds} />
+          </select>
+        </label>
+        <label className={labelCls}>
+          Medio
+          <select name="method" defaultValue="transferencia" className={inputCls}>
+            <option value="transferencia">Transferencia</option>
+            <option value="remesa">Remesa</option>
+            <option value="efectivo">Efectivo</option>
+            <option value="otro">Otro</option>
+          </select>
+        </label>
+        <label className={labelCls}>
+          Fecha en que se recibió
+          <input name="receivedOn" type="date" defaultValue={today} className={inputCls} />
+        </label>
+      </fieldset>
+
       <label className={`${labelCls} sm:col-span-2`}>
         Notas internas <span className={hintCls}>(no las ve el donante)</span>
         <textarea name="notes" rows={2} className={inputCls} />
@@ -83,7 +145,9 @@ export function DonorForm({ lang }: { lang: Locale }) {
         <input type="checkbox" name="recognitionConsent" className="mt-0.5 h-5 w-5 accent-[#46074F]" />
         <span>
           Acepta aparecer con su nombre en agradecimientos de informes futuros
-          <span className={`block ${hintCls}`}>Sin montos. Márcalo solo si el donante dio su permiso.</span>
+          <span className={`block ${hintCls}`}>
+            Sin montos. Márcalo solo si ya dio su permiso; si no, lo decide él mismo en la encuesta.
+          </span>
         </span>
       </label>
       <label className="flex items-center gap-3 text-[15px] font-bold text-purple sm:col-span-2">
@@ -123,7 +187,7 @@ export function DonationForm({
           </option>
           {donors.map((d) => (
             <option key={d.id} value={d.id}>
-              {d.name} · {d.email}
+              {d.name ? `${d.name} · ${d.email}` : d.email}
             </option>
           ))}
         </select>
@@ -134,22 +198,7 @@ export function DonationForm({
           <option value="" disabled>
             ¿A qué actividad o fondo va?
           </option>
-          {activities.length > 0 && (
-            <optgroup label="Actividades">
-              {activities.map((a) => (
-                <option key={a.id} value={`activity:${a.id}`}>
-                  {a.title}
-                </option>
-              ))}
-            </optgroup>
-          )}
-          <optgroup label="Fondos">
-            {funds.map((f) => (
-              <option key={f} value={`fund:${f}`}>
-                {f}
-              </option>
-            ))}
-          </optgroup>
+          <DestinationOptions activities={activities} funds={funds} />
         </select>
       </label>
       <label className={labelCls}>
