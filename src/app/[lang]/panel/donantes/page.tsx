@@ -1,9 +1,16 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { inviteDonor, toggleRecognition } from "@/app/[lang]/panel/actions";
+import {
+  deleteDonor,
+  inviteDonor,
+  setDonorLanguage,
+  toggleRecognition,
+} from "@/app/[lang]/panel/actions";
 import {
   BulkDonorForm,
+  ConfirmButton,
   DonorForm,
+  LanguageSelect,
   WhatsAppInviteButton,
 } from "@/components/portal/PanelForms";
 import { funds } from "@/components/portal/PanelNav";
@@ -57,6 +64,7 @@ async function Content({
               <th className={th}>Donaciones</th>
               <th className={th}>Nombre en informes</th>
               <th className={th}>Portal</th>
+              <th className={th}></th>
             </tr>
           </thead>
           <tbody>
@@ -71,8 +79,14 @@ async function Content({
                 </td>
                 <td className={td}>{d.email}</td>
                 <td className={td}>
-                  {d.country ?? "—"} · {d.phone ?? "—"} ·{" "}
-                  {d.language === "en" ? "English" : "Español"}
+                  <span className="block">
+                    {d.country ?? "—"} · {d.phone ?? "—"}
+                  </span>
+                  <form action={setDonorLanguage} className="mt-1">
+                    <input type="hidden" name="lang" value={lang} />
+                    <input type="hidden" name="id" value={d.id} />
+                    <LanguageSelect value={d.language} />
+                  </form>
                 </td>
                 <td className={td}>
                   {d.count}{" "}
@@ -129,11 +143,22 @@ async function Content({
                     <WhatsAppInviteButton lang={lang} id={d.id} />
                   </div>
                 </td>
+                <td className={td}>
+                  <form action={deleteDonor}>
+                    <input type="hidden" name="lang" value={lang} />
+                    <input type="hidden" name="id" value={d.id} />
+                    <ConfirmButton
+                      message={`¿Seguro que quieres eliminar a ${d.name || d.email}? Se borran también sus ${d.count} donación(es), su encuesta y su acceso al portal. No se puede deshacer.`}
+                    >
+                      Eliminar
+                    </ConfirmButton>
+                  </form>
+                </td>
               </tr>
             ))}
             {rows.length === 0 && (
               <tr>
-                <td className={`${td} text-purple-muted`} colSpan={6}>
+                <td className={`${td} text-purple-muted`} colSpan={7}>
                   Aún no hay donantes registrados.
                 </td>
               </tr>

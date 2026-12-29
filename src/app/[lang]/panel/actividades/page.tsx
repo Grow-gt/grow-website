@@ -6,7 +6,9 @@ import { Loading } from "@/components/portal/PortalShell";
 import { hasLocale } from "@/i18n/config";
 import { formatDate, formatMoney, listActivities } from "@/lib/portal";
 
-export default function Page({ params }: PageProps<"/[lang]/panel/actividades">) {
+export default function Page({
+  params,
+}: PageProps<"/[lang]/panel/actividades">) {
   return (
     <Suspense fallback={<Loading />}>
       <Content params={params} />
@@ -14,7 +16,9 @@ export default function Page({ params }: PageProps<"/[lang]/panel/actividades">)
   );
 }
 
-async function Content({ params }: Pick<PageProps<"/[lang]/panel/actividades">, "params">) {
+async function Content({
+  params,
+}: Pick<PageProps<"/[lang]/panel/actividades">, "params">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const rows = await listActivities(lang);
@@ -42,12 +46,17 @@ async function Content({ params }: Pick<PageProps<"/[lang]/panel/actividades">, 
               <tr key={a.id} className="border-t border-border">
                 <td className={td}>
                   <span className="font-bold">{a.title}</span>
-                  <span className="block text-sm text-purple-muted">{a.place}</span>
+                  <span className="block text-sm text-purple-muted">
+                    {a.place}
+                  </span>
                 </td>
-                <td className={`${td} whitespace-nowrap`}>{formatDate(a.date, lang)}</td>
+                <td className={`${td} whitespace-nowrap`}>
+                  {formatDate(a.date, lang)}
+                </td>
                 <td className={td}>
-                  {(Object.entries(a.totals) as ["GTQ" | "USD", number][]).map(([c, n]) => formatMoney(n, c, lang)).join(" · ") ||
-                    "—"}{" "}
+                  {(Object.entries(a.totals) as ["GTQ" | "USD", number][])
+                    .map(([c, n]) => formatMoney(n, c, lang))
+                    .join(" · ") || "—"}{" "}
                   <span className="text-sm text-purple-muted">({a.count})</span>
                 </td>
                 <td className={td}>
@@ -58,11 +67,17 @@ async function Content({ params }: Pick<PageProps<"/[lang]/panel/actividades">, 
                   </span>
                 </td>
                 <td className={`${td} whitespace-nowrap`}>
-                  <Link href={`/${lang}/panel/actividades/${a.id}`} className="font-bold underline">
+                  <Link
+                    href={`/${lang}/panel/actividades/${a.id}`}
+                    className="font-bold underline"
+                  >
                     Editar
                   </Link>{" "}
                   ·{" "}
-                  <Link href={`/${lang}/portal/informes/${a.slug}`} className="font-bold underline">
+                  <Link
+                    href={`/${lang}/portal/informes/${a.slug}`}
+                    className="font-bold underline"
+                  >
                     Ver informe
                   </Link>
                 </td>

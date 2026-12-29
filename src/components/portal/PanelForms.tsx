@@ -718,3 +718,40 @@ export function ActivityForm({
     </form>
   );
 }
+
+/** Botón de envío que pide confirmación antes de continuar (para eliminar). */
+export function ConfirmButton({
+  message,
+  children,
+}: {
+  message: string;
+  children: string;
+}) {
+  return (
+    <button
+      type="submit"
+      onClick={(e) => {
+        if (!window.confirm(message)) e.preventDefault();
+      }}
+      className="cursor-pointer text-sm font-bold text-purple-muted underline hover:text-coral"
+    >
+      {children}
+    </button>
+  );
+}
+
+/** Selector de idioma del donante en la lista: se guarda al cambiarlo. */
+export function LanguageSelect({ value }: { value: "es" | "en" }) {
+  return (
+    <select
+      name="language"
+      defaultValue={value}
+      aria-label="Idioma del donante"
+      onChange={(e) => e.currentTarget.form?.requestSubmit()}
+      className="cursor-pointer rounded-lg border-2 border-border bg-white px-2 py-1 text-sm font-bold text-purple"
+    >
+      <option value="es">Español</option>
+      <option value="en">English</option>
+    </select>
+  );
+}

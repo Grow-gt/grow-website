@@ -15,6 +15,7 @@ import {
   donors,
   inviteLinks,
   methods,
+  surveys,
   type FundUse,
   type Photo,
   type Result,
@@ -367,6 +368,55 @@ export async function toggleRecognition(fd: FormData) {
     .update(donors)
     .set({ recognitionConsent: !donor.recognitionConsent })
     .where(eq(donors.id, id));
+  revalidatePath(`/${lang}/panel`, "layout");
+}
+
+/** Cambia el idioma del donante (portal, memoria y mensajes de invitación). */
+export async function setDonorLanguage(fd: FormData) {
+  const lang = langOf(fd);
+  await requireAdmin(lang);
+  const id = z.uuid().parse(fd.get("id"));
+  const language = fd.get("language") === "en" ? "en" : "es";
+  await db().update(donors).set({ language }).where(eq(donors.id, id));
+  revalidatePath(`/${lang}/panel`, "layout");
+}
+
+/**
+ * Elimina al donante con sus donaciones, enlaces de invitación y encuesta, y
+ * le quita el acceso al portal (invitaciones pendientes y cuenta de Clerk).
+ * Nunca se puede eliminar a alguien del equipo.
+ */
+export async function deleteDonor(fd: FormData) {
+  const lang = langOf(fd);
+  const admin = await requireAdmin(lang);
+  const id = z.uuid().parse(fd.get("id"));
+  const donor = await db().query.donors.findFirst({ where: eq(donors.id, id) });
+  if (!donor) return;
+  const team = (process.env.ADMIN_EMAILS ?? "")
+    .toLowerCase()
+    .split(",")
+    .map((e) => e.trim());
+  if (team.includes(donor.email) || donor.email === admin.email) return;
+
+  // Donaciones e invite_links se borran en cascada.
+  await db().delete(donors).where(eq(donors.id, id));
+  await db().delete(surveys).where(eq(surveys.email, donor.email));
+  try {
+    const client = await clerkClient();
+    const { data: invs } = await client.invitations.getInvitationList({
+      status: "pending",
+      query: donor.email,
+    });
+    for (const inv of invs)
+      if (inv.emailAddress.toLowerCase() === donor.email)
+        await client.invitations.revokeInvitation(inv.id);
+    const { data: users } = await client.users.getUserList({
+      emailAddress: [donor.email],
+    });
+    for (const u of users) await client.users.deleteUser(u.id);
+  } catch {
+    // Si Clerk falla, el donante ya no existe en la base: sin ficha no ve aportes ni informes.
+  }
   revalidatePath(`/${lang}/panel`, "layout");
 }
 

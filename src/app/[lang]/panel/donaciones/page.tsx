@@ -1,16 +1,29 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { deleteDonation } from "@/app/[lang]/panel/actions";
-import { DonationForm } from "@/components/portal/PanelForms";
+import { ConfirmButton, DonationForm } from "@/components/portal/PanelForms";
 import { funds } from "@/components/portal/PanelNav";
 import { PanelPage, td, th } from "@/components/portal/PanelPage";
 import { Loading } from "@/components/portal/PortalShell";
 import { hasLocale } from "@/i18n/config";
-import { formatDate, formatMoney, listActivities, listDonations, listDonors } from "@/lib/portal";
+import {
+  formatDate,
+  formatMoney,
+  listActivities,
+  listDonations,
+  listDonors,
+} from "@/lib/portal";
 
-const methodLabel = { transferencia: "Transferencia", remesa: "Remesa", efectivo: "Efectivo", otro: "Otro" };
+const methodLabel = {
+  transferencia: "Transferencia",
+  remesa: "Remesa",
+  efectivo: "Efectivo",
+  otro: "Otro",
+};
 
-export default function Page({ params }: PageProps<"/[lang]/panel/donaciones">) {
+export default function Page({
+  params,
+}: PageProps<"/[lang]/panel/donaciones">) {
   return (
     <Suspense fallback={<Loading />}>
       <Content params={params} />
@@ -18,15 +31,25 @@ export default function Page({ params }: PageProps<"/[lang]/panel/donaciones">) 
   );
 }
 
-async function Content({ params }: Pick<PageProps<"/[lang]/panel/donaciones">, "params">) {
+async function Content({
+  params,
+}: Pick<PageProps<"/[lang]/panel/donaciones">, "params">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
-  const [rows, donorRows, activityRows] = await Promise.all([listDonations(lang), listDonors(lang), listActivities(lang)]);
+  const [rows, donorRows, activityRows] = await Promise.all([
+    listDonations(lang),
+    listDonors(lang),
+    listActivities(lang),
+  ]);
   return (
     <PanelPage lang={lang} active="/donaciones" title="Donaciones">
-      <h2 className="mb-3 font-display text-2xl font-extrabold text-purple">Registrar donación</h2>
+      <h2 className="mb-3 font-display text-2xl font-extrabold text-purple">
+        Registrar donación
+      </h2>
       {donorRows.length === 0 ? (
-        <p className="rounded-card bg-lilac p-6 text-purple-muted">Primero registra al donante en la pestaña Donantes.</p>
+        <p className="rounded-card bg-lilac p-6 text-purple-muted">
+          Primero registra al donante en la pestaña Donantes.
+        </p>
       ) : (
         <DonationForm
           lang={lang}
@@ -35,7 +58,9 @@ async function Content({ params }: Pick<PageProps<"/[lang]/panel/donaciones">, "
           funds={funds}
         />
       )}
-      <h2 className="mt-10 mb-3 font-display text-2xl font-extrabold text-purple">Historial ({rows.length})</h2>
+      <h2 className="mt-10 mb-3 font-display text-2xl font-extrabold text-purple">
+        Historial ({rows.length})
+      </h2>
       <div className="overflow-x-auto rounded-card border border-border">
         <table className="w-full min-w-[820px] text-left text-[15px]">
           <thead className="bg-lilac text-sm text-purple">
@@ -51,16 +76,26 @@ async function Content({ params }: Pick<PageProps<"/[lang]/panel/donaciones">, "
           <tbody>
             {rows.map((r) => (
               <tr key={r.id} className="border-t border-border">
-                <td className={`${td} whitespace-nowrap`}>{formatDate(r.receivedOn, lang)}</td>
+                <td className={`${td} whitespace-nowrap`}>
+                  {formatDate(r.receivedOn, lang)}
+                </td>
                 <td className={td}>
-                  <span className="font-bold">{r.donor.name || r.donor.email}</span>
+                  <span className="font-bold">
+                    {r.donor.name || r.donor.email}
+                  </span>
                   <br />
-                  <span className="text-sm text-purple-muted">{r.donor.email}</span>
+                  <span className="text-sm text-purple-muted">
+                    {r.donor.email}
+                  </span>
                 </td>
                 <td className={td}>{r.activity?.title ?? r.fund ?? "—"}</td>
                 <td className={td}>
                   {methodLabel[r.method]}
-                  {r.reference && <span className="block text-sm text-purple-muted">Ref. {r.reference}</span>}
+                  {r.reference && (
+                    <span className="block text-sm text-purple-muted">
+                      Ref. {r.reference}
+                    </span>
+                  )}
                 </td>
                 <td className={`${td} text-right font-bold whitespace-nowrap`}>
                   {formatMoney(Number(r.amount), r.currency, lang)}
@@ -69,9 +104,11 @@ async function Content({ params }: Pick<PageProps<"/[lang]/panel/donaciones">, "
                   <form action={deleteDonation}>
                     <input type="hidden" name="lang" value={lang} />
                     <input type="hidden" name="id" value={r.id} />
-                    <button type="submit" className="cursor-pointer text-sm font-bold text-purple-muted underline hover:text-purple">
+                    <ConfirmButton
+                      message={`¿Seguro que quieres eliminar esta donación de ${r.donor.name || r.donor.email} (${formatMoney(Number(r.amount), r.currency, lang)})? No se puede deshacer.`}
+                    >
                       Eliminar
-                    </button>
+                    </ConfirmButton>
                   </form>
                 </td>
               </tr>

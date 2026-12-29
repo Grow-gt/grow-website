@@ -6,7 +6,9 @@ import { Loading } from "@/components/portal/PortalShell";
 import { hasLocale } from "@/i18n/config";
 import { getActivityById } from "@/lib/portal";
 
-export default function Page(props: PageProps<"/[lang]/panel/actividades/[id]">) {
+export default function Page(
+  props: PageProps<"/[lang]/panel/actividades/[id]">,
+) {
   return (
     <Suspense fallback={<Loading />}>
       <Content {...props} />
@@ -14,7 +16,10 @@ export default function Page(props: PageProps<"/[lang]/panel/actividades/[id]">)
   );
 }
 
-async function Content({ params, searchParams }: PageProps<"/[lang]/panel/actividades/[id]">) {
+async function Content({
+  params,
+  searchParams,
+}: PageProps<"/[lang]/panel/actividades/[id]">) {
   const { lang, id } = await params;
   if (!hasLocale(lang) || !/^[0-9a-f-]{36}$/.test(id)) notFound();
   const [a, sp] = await Promise.all([getActivityById(lang, id), searchParams]);
@@ -34,7 +39,9 @@ async function Content({ params, searchParams }: PageProps<"/[lang]/panel/activi
           story: a.story,
           photos: a.photos.map((p) => `${p.src} | ${p.alt}`).join("\n"),
           results: a.results.map((r) => `${r.label} | ${r.value}`).join("\n"),
-          fundUses: a.fundUses.map((f) => `${f.concept} | ${f.amount} | ${f.currency}`).join("\n"),
+          fundUses: a.fundUses
+            .map((f) => `${f.concept} | ${f.amount} | ${f.currency}`)
+            .join("\n"),
           published: a.published,
         }}
       />
