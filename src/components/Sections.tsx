@@ -413,8 +413,7 @@ export function Footer({ t, lang }: { t: Dictionary["footer"]; lang: Locale }) {
         </div>
         <div className="mt-14 flex flex-wrap justify-between gap-4 border-t border-white/[0.18] pt-6 text-[13px] text-on-purple-muted">
           <span>{brand(t.legal)}</span>
-          {/* TODO: enlazar a la página del aviso de privacidad (texto en el copy) cuando exista. */}
-          <a href="#" className="!text-on-purple-muted hover:!text-turquoise">
+          <a href={`/${lang}/privacidad`} className="!text-on-purple-muted hover:!text-turquoise">
             {t.privacy}
           </a>
         </div>
