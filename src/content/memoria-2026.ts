@@ -1,6 +1,7 @@
 // Memoria anual 2026 de Grow Together (informe para donantes, máx. ~10 páginas).
 // Fuente de las cifras: Drive › GROW › Concepcion Pinula Dic 2026 ›
-// Grow_Together_Finanzas_2026.xlsx y Grow_Together_Reporte_2026.pptx (preliminar).
+// Grow_Together_Finanzas_2026.xlsx y Grow_Together_Reporte_2026.pptx.
+// Regalos ajustado a Q304.86 por indicación del equipo (resultado final: déficit de Q27.70).
 // Montos en quetzales (GTQ) y dólares (USD) a Q7.45 por dólar (tipo de cambio neto
 // de comisiones, definido por el equipo). Sin nombres de donantes ni de voluntarios:
 // las donaciones se agrupan por tipo de donante (decisión de privacidad del equipo).
@@ -10,7 +11,7 @@ const l = (es: string, en: string): L => ({ es, en });
 
 export const memoria = {
   year: 2026,
-  status: l("Informe preliminar · cifras al 24 de diciembre de 2026", "Preliminary report · figures as of December 24, 2026"),
+  status: l("Informe final · diciembre de 2026", "Final report · December 2026"),
   exchangeRate: 7.45,
 
   cover: {
@@ -39,6 +40,13 @@ export const memoria = {
       "Crear e impulsar oportunidades para personas, familias y comunidades vulnerables de Guatemala, acompañando su desarrollo integral desde lo que cada comunidad ya es, de la mano de aliados que quieren sumar.",
       "To create and expand opportunities for vulnerable people, families and communities in Guatemala, walking alongside their holistic development from who each community already is, together with partners who want to help.",
     ),
+    commitmentsTitle: l("Nuestros compromisos", "Our commitments"),
+    commitments: [
+      l("Controles administrativos, contables y financieros desde el primer día.", "Administrative, accounting and financial controls from day one."),
+      l("Informar a cada donante en qué se invierte su donación, siempre con evidencia.", "Telling every donor how their donation is used, always with evidence."),
+      l("Usar cada aporte para el fin con que fue entregado.", "Using every gift for the purpose it was given."),
+      l("Cero gastos administrativos: el equipo trabaja como voluntario.", "Zero administrative costs: the team works as volunteers."),
+    ],
     vision: l(
       "Comunidades guatemaltecas que crecen con sus propias fuerzas, conectadas con una red de personas e instituciones que las acompañan.",
       "Guatemalan communities that grow on their own strength, connected to a network of people and institutions that walk with them.",
@@ -117,8 +125,8 @@ export const memoria = {
       { value: "12", label: l("rompecabezas", "puzzles") },
       { value: "48", label: l("pelotas", "balls") },
       { value: "35", label: l("juguetes usados en buen estado", "gently used toys") },
-      { value: "25", label: l("bolsas de víveres (meta)", "food bags (goal)") },
-      { value: "25", label: l("bolsas de útiles (meta)", "school-supply bags (goal)") },
+      { value: "25", label: l("bolsas de víveres preparadas", "food bags prepared") },
+      { value: "25", label: l("bolsas de útiles preparadas", "school-supply bags prepared") },
     ],
     photo: {
       src: "/informes/memoria-2026/utiles.jpg",
@@ -136,38 +144,6 @@ export const memoria = {
       { src: "/informes/memoria-2026/pinata.jpg", alt: l("Piñata con el payaso", "Piñata with the clown") },
       { src: "/informes/memoria-2026/bolsas.jpg", alt: l("Bolsas listas para entregar", "Bags ready to hand out") },
       { src: "/informes/memoria-2026/viveres.jpg", alt: l("Mamás con sus bolsas de víveres", "Moms with their food bags") },
-    ],
-    pending: l(
-      "Las entregas de víveres y útiles se confirmarán en la versión final de este informe.",
-      "Food and school-supply deliveries will be confirmed in the final version of this report.",
-    ),
-  },
-
-  programs: {
-    eyebrow: l("Programas y campañas", "Programs and campaigns"),
-    title: l("Lo que empezamos en 2026", "What we started in 2026"),
-    items: [
-      {
-        title: l("Campaña navideña", "Christmas campaign"),
-        body: l(
-          "Bolsas de útiles escolares para niñas y niños de primaria y regalos de Navidad para niñas y niños de 2 a 10 años. Su primera entrega fue la jornada de Concepción Pinula.",
-          "School-supply bags for elementary school children and Christmas gifts for children ages 2 to 10. Its first delivery was the Concepción Pinula outreach day.",
-        ),
-      },
-      {
-        title: l("Mamás que emprenden", "Moms who start businesses"),
-        body: l(
-          "Lanzamos un fondo rotativo para mamás solteras que quieren emprender: cada préstamo que se devuelve vuelve a prestarse a otra mamá.",
-          "We launched a revolving fund for single mothers who want to start a business: every loan that is repaid is lent again to another mom.",
-        ),
-      },
-      {
-        title: l("Portal de donantes", "Donor portal"),
-        body: l(
-          "Creamos este portal para que cada donante vea sus aportes y los informes de las actividades que hizo posibles.",
-          "We built this portal so every donor can see their gifts and the reports of the activities they made possible.",
-        ),
-      },
     ],
   },
 
@@ -187,19 +163,23 @@ export const memoria = {
     expenses: [
       { label: l("Útiles escolares", "School supplies"), amount: 3775, program: true },
       { label: l("Bolsas de víveres", "Food bags"), amount: 1460.64, program: true },
-      { label: l("Regalos", "Gifts"), amount: 249.46, program: true },
+      { label: l("Regalos", "Gifts"), amount: 304.86, program: true },
       { label: l("Dulces", "Sweets"), amount: 135, program: true },
       { label: l("Piñatas", "Piñatas"), amount: 125, program: true },
       { label: l("Combustible", "Fuel"), amount: 200, program: false },
       { label: l("Apoyo logístico comunitario", "Community logistics support"), amount: 100, program: false },
     ],
+    photo: {
+      src: "/informes/memoria-2026/alegria.jpg",
+      alt: l("Niñas y niños levantan la mano junto al payaso durante la jornada", "Children raise their hands with the clown during the outreach day"),
+    },
     labels: {
       income: l("Ingresos", "Income"),
       totalIncome: l("Total de ingresos", "Total income"),
       concept: l("Concepto", "Item"),
       expenses: l("Egresos", "Expenses"),
       totalExpenses: l("Total de egresos", "Total expenses"),
-      result: l("Resultado del período (superávit)", "Result for the period (surplus)"),
+      result: l("Resultado del período (déficit)", "Result for the period (deficit)"),
       programs: l("Programas (directo a la jornada)", "Programs (directly to the outreach day)"),
       logistics: l("Logística", "Logistics"),
       admin: l("Administración", "Administration"),
@@ -223,6 +203,10 @@ export const memoria = {
       { label: l("48 pelotas", "48 balls"), amount: 144 },
       { label: l("Combustible de los voluntarios (estimado)", "Volunteers' fuel (estimated)"), amount: 150 },
     ],
+    photo: {
+      src: "/informes/memoria-2026/refaccion.jpg",
+      alt: l("Voluntarias preparan la mesa de refacción", "Volunteers set up the snack table"),
+    },
     note: l(
       "También nos prestaron mobiliario para la jornada; no le asignamos un valor.",
       "Furniture was also lent to us for the day; we did not assign it a value.",
@@ -231,32 +215,10 @@ export const memoria = {
       total: l("Total valorado en especie", "Total in-kind value"),
       economic: l("Valor económico total de la jornada", "Total economic value of the outreach day"),
       economicNote: l(
-        "Egresos en efectivo + aportes en especie. No incluye el mobiliario prestado ni otros juguetes donados aún sin valorar.",
-        "Cash expenses + in-kind gifts. Does not include lent furniture or other donated toys not yet valued.",
+        "Egresos en efectivo + aportes en especie. No incluye el mobiliario prestado ni los juguetes donados, a los que no asignamos valor.",
+        "Cash expenses + in-kind gifts. Does not include the lent furniture or the donated toys, which we did not assign a value to.",
       ),
     },
-  },
-
-  closing: {
-    eyebrow: l("Posición al cierre y transparencia", "Year-end position and transparency"),
-    title: l("Cuentas claras", "Clear accounts"),
-    position: [
-      { label: l("Saldo en PayPal por retirar", "PayPal balance to withdraw"), value: l("US$344.00 · Q2,562.80", "US$344.00 · Q2,562.80") },
-      { label: l("Reembolso pendiente por combustible adelantado", "Pending reimbursement for fuel advanced"), value: l("Q200.00 · US$26.85", "Q200.00 · US$26.85") },
-      { label: l("Resultado del período (superávit)", "Result for the period (surplus)"), value: l("Q27.70 · US$3.72", "Q27.70 · US$3.72") },
-    ],
-    pendingTitle: l("Pendientes para la versión final", "Pending for the final version"),
-    pending: [
-      l("Confirmar la entrega de las 25 bolsas de víveres y las 25 de útiles.", "Confirm delivery of the 25 food bags and 25 school-supply bags."),
-      l("Retirar el saldo de PayPal; el monto final en quetzales puede variar según el tipo de cambio del día.", "Withdraw the PayPal balance; the final quetzal amount may vary with the day's exchange rate."),
-      l("Valorar los juguetes donados sin duplicar los comprados.", "Value the donated toys without double-counting purchased ones."),
-      l("Confirmar un aporte en efectivo y pagar el reembolso de combustible.", "Confirm one cash gift and pay the fuel reimbursement."),
-    ],
-    commitments: [
-      l("Controles administrativos, contables y financieros desde el primer día.", "Administrative, accounting and financial controls from day one."),
-      l("Informar a cada donante en qué se invierte su donación, siempre con evidencia.", "Telling every donor how their donation is used, always with evidence."),
-      l("Usar cada aporte para el fin con que fue entregado.", "Using every gift for the purpose it was given."),
-    ],
   },
 
   thanks: {
