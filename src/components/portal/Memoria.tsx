@@ -151,7 +151,7 @@ export function Memoria({ lang }: { lang: Locale }) {
           </div>
           <div className="mt-6 rounded-card border border-border p-6">
             <p className="font-display text-[22px] font-extrabold text-purple">{t(m.message.commitmentsTitle)}</p>
-            <ul className="mt-3 grid gap-x-6 gap-y-2.5 text-[15px] text-ink sm:grid-cols-2">
+            <ul className="mt-3 grid gap-x-6 gap-y-2 text-[14px] text-ink sm:grid-cols-2">
               {m.message.commitments.map((c, i) => (
                 <li key={i} className="flex gap-3">
                   <span className="font-display font-extrabold text-teal">✓</span>

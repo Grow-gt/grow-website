@@ -45,7 +45,7 @@ export const memoria = {
       l("Controles administrativos, contables y financieros desde el primer día.", "Administrative, accounting and financial controls from day one."),
       l("Informar a cada donante en qué se invierte su donación, siempre con evidencia.", "Telling every donor how their donation is used, always with evidence."),
       l("Usar cada aporte para el fin con que fue entregado.", "Using every gift for the purpose it was given."),
-      l("Cero gastos administrativos: el equipo trabaja como voluntario.", "Zero administrative costs: the team works as volunteers."),
+      l("Somos un equipo de voluntarios. En 2026 no hubo gastos administrativos; si en el futuro reservamos una parte para sostener la organización, lo informaremos con claridad.", "We are a team of volunteers. There were no administrative costs in 2026; if we ever set aside a share to sustain the organization, we will report it clearly."),
     ],
     vision: l(
       "Ser una organización que inspire y promueva la transformación integral de vidas y comunidades, donde cada persona reconozca y desarrolle su potencial, construya un futuro digno, sostenible y lleno de esperanza, convirtiéndose en un agente de cambio para las futuras generaciones.",
@@ -116,8 +116,8 @@ export const memoria = {
         "Our first community outreach day brought together about 150 people: around 100 children and adolescents and 50 adults. It was an afternoon to share joy, hope and God's love with the community's families.",
       ),
       l(
-        "Hubo juguetes para cada niña y niño, piñatas, dulces, 176 productos de refacción y un show de payaso. Preparamos además bolsas de víveres para familias y bolsas de útiles escolares para que más niñas y niños empiecen el ciclo escolar de enero con lo necesario.",
-        "There were toys for every child, piñatas, sweets, 176 snack items and a clown show. We also prepared food bags for families and school-supply bags so more children can start the January school year with what they need.",
+        "Hubo juguetes para cada niña y niño, piñatas, dulces, 176 productos de refacción y un show de payaso. Preparamos además bolsas de víveres para familias y bolsas de útiles escolares para que más niñas y niños empiecen el ciclo escolar con lo necesario.",
+        "There were toys for every child, piñatas, sweets, 176 snack items and a clown show. We also prepared food bags for families and school-supply bags so more children can start the school year with what they need.",
       ),
     ],
     details: [
@@ -183,7 +183,7 @@ export const memoria = {
       programs: l("Programas (directo a la jornada)", "Programs (directly to the outreach day)"),
       logistics: l("Logística", "Logistics"),
       admin: l("Administración", "Administration"),
-      adminNote: l("Q0: el equipo trabaja como voluntario.", "Q0: the team works as volunteers."),
+      adminNote: l("Q0 en 2026: el equipo trabaja como voluntario.", "Q0 in 2026: the team works as volunteers."),
       breakdown: l("¿En qué se usó cada quetzal?", "How was every quetzal used?"),
     },
   },
@@ -232,6 +232,7 @@ export const memoria = {
       l("Conocer y conectar con nuevas comunidades que necesiten apoyo.", "Meet and connect with new communities that need support."),
       l("Realizar una campaña para comprar mochilas a inicios de febrero.", "Run a campaign to buy backpacks in early February."),
       l("Dar los primeros préstamos del fondo para mamás que emprenden.", "Make the first loans from the fund for moms who start businesses."),
+      l("Que cada voluntario nos ayude a sumar más voluntarios.", "Have every volunteer help us bring in more volunteers."),
     ],
     contact: l("info@growgt.org · WhatsApp +502 4804 0432 · growgt.org", "info@growgt.org · WhatsApp +502 4804 0432 · growgt.org"),
   },
