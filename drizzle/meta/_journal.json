@@ -15,6 +15,13 @@
       "when": 1798138930850,
       "tag": "0001_donantes_permiso_idioma",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798521599995,
+      "tag": "0002_encuesta_bienvenida",
+      "breakpoints": true
     }
   ]
 }

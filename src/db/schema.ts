@@ -80,6 +80,29 @@ export const donations = pgTable(
   (t) => [index("donations_donor_idx").on(t.donorId), index("donations_activity_idx").on(t.activityId)],
 );
 
+/**
+ * Encuesta de bienvenida del portal (una por persona, enlazada por correo).
+ * `skipped` = eligió «Ahora no»; puede responderla después desde su portal.
+ */
+export const surveys = pgTable("surveys", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  email: text("email").notNull().unique(),
+  skipped: boolean("skipped").notNull().default(false),
+  /** Claves de surveyOptions.participation (src/content/survey.ts). */
+  participation: jsonb("participation").$type<string[]>().notNull().default([]),
+  /** Claves de surveyOptions.pillars. */
+  pillars: jsonb("pillars").$type<string[]>().notNull().default([]),
+  referralName: text("referral_name"),
+  referralContact: text("referral_contact"),
+  /** La persona referida aceptó que la contactemos. */
+  referralConsent: boolean("referral_consent").notNull().default(false),
+  wantsContact: boolean("wants_contact"),
+  suggestions: text("suggestions"),
+  recognitionConsent: boolean("recognition_consent").notNull().default(false),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const donorsRelations = relations(donors, ({ many }) => ({ donations: many(donations) }));
 export const activitiesRelations = relations(activities, ({ many }) => ({ donations: many(donations) }));
 export const donationsRelations = relations(donations, ({ one }) => ({

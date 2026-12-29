@@ -6,6 +6,7 @@ const items = [
   { href: "/donantes", label: "Donantes" },
   { href: "/donaciones", label: "Donaciones" },
   { href: "/actividades", label: "Actividades e informes" },
+  { href: "/encuestas", label: "Encuestas" },
 ];
 
 /** Pestañas del panel del equipo. */

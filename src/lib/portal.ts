@@ -2,7 +2,7 @@ import "server-only";
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { redirect } from "next/navigation";
-import { activities, db, donations, donors, type Currency } from "@/db";
+import { activities, db, donations, donors, surveys, type Currency } from "@/db";
 import type { Locale } from "@/i18n/config";
 
 /**
@@ -48,6 +48,26 @@ function sumByCurrency(rows: { amount: string; currency: Currency }[]): Totals {
   const totals: Totals = {};
   for (const r of rows) totals[r.currency] = (totals[r.currency] ?? 0) + Number(r.amount);
   return totals;
+}
+
+// ── Encuesta de bienvenida ───────────────────────────────────────────────────
+
+/** Encuesta de quien tiene la sesión abierta (null = nunca la ha visto). */
+export async function getMySurvey(lang: Locale) {
+  const viewer = await requireViewer(lang);
+  const survey = await db().query.surveys.findFirst({ where: eq(surveys.email, viewer.email) });
+  return { viewer, survey: survey ?? null };
+}
+
+/** Todas las respuestas, con el nombre del donante si el correo está registrado (solo equipo). */
+export async function listSurveys(lang: Locale) {
+  await requireAdmin(lang);
+  const [rows, people] = await Promise.all([
+    db().query.surveys.findMany({ orderBy: [desc(surveys.updatedAt)] }),
+    db().query.donors.findMany({ columns: { email: true, name: true } }),
+  ]);
+  const names = new Map(people.map((p) => [p.email, p.name]));
+  return rows.map((r) => ({ ...r, donorName: names.get(r.email) ?? null }));
 }
 
 // ── Donante ──────────────────────────────────────────────────────────────────
