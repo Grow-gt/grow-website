@@ -107,6 +107,19 @@ export const surveys = pgTable("surveys", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+/**
+ * Enlaces cortos de invitación (growgt.org/es/i/<code>) para WhatsApp: llevan
+ * a la invitación de Clerk, que es muy larga y parece sospechosa en un chat.
+ */
+export const inviteLinks = pgTable("invite_links", {
+  code: text("code").primaryKey(),
+  url: text("url").notNull(),
+  donorId: uuid("donor_id")
+    .notNull()
+    .references(() => donors.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const donorsRelations = relations(donors, ({ many }) => ({ donations: many(donations) }));
 export const activitiesRelations = relations(activities, ({ many }) => ({ donations: many(donations) }));
 export const donationsRelations = relations(donations, ({ one }) => ({

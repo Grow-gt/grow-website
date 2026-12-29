@@ -236,6 +236,13 @@ export function DonorForm({
         completa su nombre, país y teléfono, responde la encuesta y ya ve cuánto
         ha donado.
       </p>
+      <label className={`${labelCls} sm:col-span-2`}>
+        Nombre{" "}
+        <span className={hintCls}>
+          (opcional: si lo dejas vacío, lo completa el donante)
+        </span>
+        <input name="name" autoComplete="off" className={inputCls} />
+      </label>
       <label className={labelCls}>
         Correo
         <input name="email" type="email" required className={inputCls} />
@@ -247,6 +254,7 @@ export function DonorForm({
           <option value="en">English</option>
         </select>
       </label>
+      <CountryPhone lang="es" optionalHint="(opcional)" />
 
       <fieldset className="grid gap-4 rounded-xl border-2 border-border bg-white/50 p-4 sm:col-span-2 sm:grid-cols-2">
         <legend className="px-2 text-sm font-bold text-purple">
@@ -274,39 +282,24 @@ export function DonorForm({
         <DonationDetails activities={activities} funds={funds} />
       </fieldset>
 
-      <details className="group rounded-xl border-2 border-border bg-white/50 p-4 sm:col-span-2">
-        <summary className="cursor-pointer text-sm font-bold text-purple">
-          Más datos{" "}
-          <span className={hintCls}>
-            (opcional: nombre, país, teléfono, notas)
+      <label className={`${labelCls} sm:col-span-2`}>
+        Notas internas{" "}
+        <span className={hintCls}>(opcional, no las ve el donante)</span>
+        <textarea name="notes" rows={2} className={inputCls} />
+      </label>
+      <label className="flex items-start gap-3 text-[15px] font-bold text-purple sm:col-span-2">
+        <input
+          type="checkbox"
+          name="recognitionConsent"
+          className="mt-0.5 h-5 w-5 accent-[#46074F]"
+        />
+        <span>
+          Ya dio permiso para aparecer con su nombre en agradecimientos
+          <span className={`block ${hintCls}`}>
+            Sin montos. Si no, lo decide en la encuesta.
           </span>
-        </summary>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <label className={`${labelCls} sm:col-span-2`}>
-            Nombre
-            <input name="name" className={inputCls} />
-          </label>
-          <CountryPhone lang="es" />
-          <label className={`${labelCls} sm:col-span-2`}>
-            Notas internas{" "}
-            <span className={hintCls}>(no las ve el donante)</span>
-            <textarea name="notes" rows={2} className={inputCls} />
-          </label>
-          <label className="flex items-start gap-3 text-[15px] font-bold text-purple sm:col-span-2">
-            <input
-              type="checkbox"
-              name="recognitionConsent"
-              className="mt-0.5 h-5 w-5 accent-[#46074F]"
-            />
-            <span>
-              Ya dio permiso para aparecer con su nombre en agradecimientos
-              <span className={`block ${hintCls}`}>
-                Sin montos. Si no, lo decide en la encuesta.
-              </span>
-            </span>
-          </label>
-        </div>
-      </details>
+        </span>
+      </label>
 
       <InviteChoice />
 
@@ -446,7 +439,10 @@ export function WhatsAppInviteButton({
   lang: Locale;
   id: string;
 }) {
-  const [state, action, pending] = useActionState<WaState, FormData>(whatsappInvite, {});
+  const [state, action, pending] = useActionState<WaState, FormData>(
+    whatsappInvite,
+    {},
+  );
   if (state.waLink)
     return <WhatsAppLink href={state.waLink} label="Abrir WhatsApp" />;
   return (

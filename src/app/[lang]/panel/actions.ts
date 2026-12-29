@@ -1,5 +1,6 @@
 "use server";
 
+import { randomBytes } from "node:crypto";
 import { clerkClient } from "@clerk/nextjs/server";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
@@ -12,6 +13,7 @@ import {
   db,
   donations,
   donors,
+  inviteLinks,
   methods,
   type FundUse,
   type Photo,
@@ -135,15 +137,20 @@ async function createInvitation(
 }
 
 /** Enlace de WhatsApp con el mensaje de invitación, en el idioma del donante. */
-function whatsappLink(
+async function whatsappLink(
   link: string,
-  d: { name: string; phone: string | null; language: Locale },
+  d: { id: string; name: string; phone: string | null; language: Locale },
 ) {
-  const first = d.name.trim().split(/\s+/)[0];
+  // Enlace corto en nuestro dominio: se ve confiable y muestra la vista previa de Grow Together.
+  const code = randomBytes(6).toString("base64url");
+  await db().insert(inviteLinks).values({ code, url: link, donorId: d.id });
+  const short = `${await siteOrigin()}/${d.language}/i/${code}`;
+  const first = d.name.trim().split(/\s+/)[0] ?? "";
+  const hi = first ? ` ${first.charAt(0).toUpperCase()}${first.slice(1)}` : "";
   const msg =
     d.language === "en"
-      ? `Hi${first ? ` ${first}` : ""}! Thank you for supporting Grow Together. Here is your personal link to the donor portal, where you can see your gift and our 2026 annual report: ${link}`
-      : `¡Hola${first ? ` ${first}` : ""}! Gracias por apoyar a Grow Together. Este es tu enlace personal al portal de donantes, donde puedes ver tu aporte y nuestra memoria anual 2026: ${link}`;
+      ? `Hi${hi}! Thank you for supporting Grow Together 💜 In your donor portal you can see your gift and our 2026 annual report:\n${short}`
+      : `¡Hola${hi}! Gracias por apoyar a Grow Together 💜 En tu portal de donante puedes ver tu aporte y nuestra memoria anual 2026:\n${short}`;
   const digits = (d.phone ?? "").replace(/\D/g, "");
   return `https://wa.me/${digits.length >= 8 ? digits : ""}?text=${encodeURIComponent(msg)}`;
 }
@@ -182,7 +189,10 @@ async function createDonorRecord(
     return {
       status: "created",
       name: data.name,
-      waLink: mode === "whatsapp" ? whatsappLink(link, data) : undefined,
+      waLink:
+        mode === "whatsapp"
+          ? await whatsappLink(link, { ...data, id: created.id })
+          : undefined,
     };
   } catch {
     await db()
@@ -392,7 +402,7 @@ export async function whatsappInvite(
       .set({ invitedAt: new Date() })
       .where(eq(donors.id, id));
     revalidatePath(`/${lang}/panel`, "layout");
-    return { waLink: whatsappLink(link, donor) };
+    return { waLink: await whatsappLink(link, donor) };
   } catch {
     return { error: "No se pudo crear el enlace." };
   }
