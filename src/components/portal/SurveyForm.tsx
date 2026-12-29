@@ -123,6 +123,7 @@ export function SurveyForm({
         <legend className="contents">
           <span className={`${qCls} block`}>{t(s.q3)}</span>
         </legend>
+        <p className={hint}>{t(s.q3Optional)}</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <label className="flex flex-col gap-1.5 text-sm font-bold text-purple">
             {t(s.q3Name)}

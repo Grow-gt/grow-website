@@ -50,6 +50,7 @@ export const surveyText = {
   q2: l("2. ¿Qué pilares te mueven más?", "2. Which of our pillars move you most?"),
   many: l("Puedes marcar varias.", "You can choose more than one."),
   q3: l("3. ¿Conoces a alguien que quiera ser voluntario o donar?", "3. Do you know someone who would like to volunteer or give?"),
+  q3Optional: l("Opcional", "Optional"),
   q3Name: l("Nombre", "Name"),
   q3Contact: l("Correo o WhatsApp", "Email or WhatsApp"),
   q3Consent: l("Esta persona aceptó que la contactemos.", "This person agreed to be contacted."),
