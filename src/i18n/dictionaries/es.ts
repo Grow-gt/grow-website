@@ -22,7 +22,7 @@ export const es = {
     language: "Idioma",
   },
   nav: ["Quiénes somos", "Cómo trabajamos", "Campañas", "Historias", "Transparencia"],
-  header: { cta: "Súmate" },
+  header: { cta: "Súmate", portal: "Portal de donantes" },
   hero: {
     eyebrow: "Grow Together · Desarrollo comunitario · Guatemala",
     title: "Abrimos oportunidades. Crecemos juntos.",
@@ -35,14 +35,13 @@ export const es = {
     eyebrow: "Por qué existimos",
     title: "Ninguna comunidad crece sola.",
     body: "Y nadie conoce mejor su camino que quienes lo recorren. En Grow Together (GROW) escuchamos, acompañamos y unimos esfuerzos para que el desarrollo nazca desde dentro y llegue lejos.",
-    pillarsEyebrow: "Lo que impulsamos",
+    pillarsEyebrow: "Nuestros pilares",
     pillars: [
-      { title: "Oportunidades", body: "Educación, capacitación e ingresos que abren puertas reales." },
-      { title: "Acompañamiento", body: "Estamos al lado de las personas y escuchamos antes de proponer." },
-      {
-        title: "Alianzas",
-        body: "Conectamos a las comunidades con quienes pueden sumar: profesionales, empresas, iglesias e instituciones.",
-      },
+      { title: "Bienestar emocional", body: "Fortalecer la autoestima, la identidad, la confianza y el sentido de propósito de cada persona." },
+      { title: "Desarrollo educativo", body: "Generar oportunidades de aprendizaje que permitan romper los ciclos generacionales de pobreza." },
+      { title: "Vida digna y bienestar físico", body: "Promover condiciones de vida saludables mediante el acceso a alimentación, agua segura y viviendas dignas." },
+      { title: "Desarrollo económico sostenible", body: "Desarrollar capacidades y habilidades productivas que permitan a las familias alcanzar autonomía económica." },
+      { title: "Fortalecimiento familiar y comunitario", body: "Construir comunidades unidas, solidarias y comprometidas con el bienestar de las futuras generaciones." },
     ],
   },
   how: {
@@ -81,6 +80,11 @@ export const es = {
     title: "Movidos por el amor al prójimo.",
     body: "Somos una organización sin fines de lucro con valores cristianos. También creemos en el mandamiento de amar a los demás, y por eso nuestras puertas están abiertas a todas las personas, sin importar su fe o sus creencias.",
     link: "Conoce más sobre nosotros",
+    verse: "Y Jesús crecía en sabiduría y en estatura, y en gracia para con Dios y los hombres.",
+    verseRef: "Lucas 2:52",
+    verseNote: "Representa el crecimiento integral desde cuatro dimensiones: intelectual, física, espiritual y social.",
+    essenceTitle: "Nuestra esencia",
+    essence: "No buscamos únicamente suplir necesidades, sino sembrar esperanza. No queremos solamente entregar recursos, sino acompañar procesos de transformación. Creemos que cada persona ha sido creada por Dios con valor, dignidad, talentos y un propósito.",
   },
   transparency: {
     eyebrow: "Transparencia",
@@ -173,7 +177,7 @@ export const es = {
     cta: "Súmate",
   },
   footer: {
-    tagline: "Abrimos oportunidades. Crecemos juntos.",
+    tagline: "Creciendo juntos en fe, esperanza y propósito.",
     legal: "© 2026 Grow Together · Guatemala · Organización sin fines de lucro",
     privacy: "Aviso de privacidad",
     columns: [

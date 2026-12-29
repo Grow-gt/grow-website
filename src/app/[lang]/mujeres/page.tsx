@@ -37,7 +37,7 @@ export default async function WomenPage({ params }: PageProps<"/[lang]/mujeres">
 
   return (
     <>
-      <Header lang={lang} nav={dict.nav} cta={dict.header.cta} a11y={dict.a11y} />
+      <Header lang={lang} nav={dict.nav} cta={dict.header.cta} portal={dict.header.portal} a11y={dict.a11y} />
       <main>
         <WomenHero t={t.hero} cycle={t.cycle} email={t.email} />
         <WomenWho t={t.who} />

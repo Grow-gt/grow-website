@@ -26,7 +26,7 @@ export const pageLinks: { communities: string | null; about: string | null } = {
 };
 
 /** Colores de la línea superior de las tarjetas «Lo que impulsamos». */
-export const pillarColors = ["#01E1C8", "#02ABA6", "#FF7A5C"];
+export const pillarColors = ["#01E1C8", "#02ABA6", "#FF7A5C", "#7A2E96", "#46074F"];
 
 export const tabs = [
   { n: "01", photo: "/photos/escuchamos.jpg" },

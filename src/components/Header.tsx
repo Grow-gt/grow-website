@@ -11,10 +11,11 @@ type Props = {
   lang: Locale;
   nav: Dictionary["nav"];
   cta: string;
+  portal: string;
   a11y: Dictionary["a11y"];
 };
 
-export function Header({ lang, nav, cta, a11y }: Props) {
+export function Header({ lang, nav, cta, portal, a11y }: Props) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -35,7 +36,7 @@ export function Header({ lang, nav, cta, a11y }: Props) {
           <Image src="/brand/logo.png" alt="Grow Together (GROW)" width={1275} height={522} priority className="h-9 w-auto" />
         </a>
 
-        <nav className="hidden items-center gap-8 text-base font-semibold min-[1000px]:flex">
+        <nav className="hidden items-center gap-6 text-base font-semibold whitespace-nowrap min-[1000px]:flex xl:gap-8">
           {nav.map((label, i) => (
             <a key={label} href={`/${lang}${navHrefs[i]}`} className="text-purple transition-opacity hover:opacity-70">
               {label}
@@ -45,6 +46,17 @@ export function Header({ lang, nav, cta, a11y }: Props) {
 
         <div className="flex items-center gap-3">
           <LanguageToggle lang={lang} label={a11y.language} />
+          <a
+            href={`/${lang}/portal`}
+            aria-label={portal}
+            className="inline-flex h-11 items-center gap-2 rounded-full border-2 border-purple px-3 text-[15px] font-bold !text-purple transition-colors duration-150 hover:bg-lilac xl:px-[18px]"
+          >
+            <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 21a8 8 0 0 1 16 0" />
+            </svg>
+            <span className="hidden xl:inline">{portal}</span>
+          </a>
           <a
             href={`/${lang}#sumate`}
             className="hidden rounded-full bg-purple px-[22px] py-3 text-[15px] font-bold !text-white transition-colors duration-150 hover:bg-purple-bright sm:inline-flex"

@@ -32,7 +32,7 @@ function Row({ label, v, lang, strong = false }: { label: string; v: { gtq: numb
   );
 }
 
-const PAGES = 9;
+const PAGES = 10;
 
 /** Una hoja del informe: en pantalla se ve como página; al imprimir ocupa una página carta. */
 function Sheet({
@@ -162,8 +162,39 @@ export function Memoria({ lang }: { lang: Locale }) {
           </div>
         </Sheet>
 
-        {/* 3 · ¿Por qué Concepción Pinula? */}
+        {/* 3 · Pilares */}
         <Sheet n={3}>
+          <Eyebrow>{t(m.pillars.eyebrow)}</Eyebrow>
+          <H2>{t(m.pillars.title)}</H2>
+          <figure className="mt-5 rounded-card bg-purple p-6 text-white">
+            <blockquote className="font-display text-[20px] leading-snug font-bold">{t(m.pillars.verse)}</blockquote>
+            <figcaption className="mt-2 text-[14px] font-bold text-turquoise">
+              {t(m.pillars.verseRef)} <span className="font-normal text-on-purple-muted">· {t(m.pillars.verseNote)}</span>
+            </figcaption>
+          </figure>
+          <ol className="mt-4 flex flex-col gap-2">
+            {m.pillars.items.map((p, i) => (
+              <li key={i} className="grid gap-x-5 gap-y-1 rounded-[18px] bg-lilac px-5 py-3.5 sm:grid-cols-[1fr_230px]">
+                <div>
+                  <p className="font-display text-[17px] font-extrabold text-purple">{t(p.title)}</p>
+                  <p className="text-[13px] leading-snug text-purple-muted">{t(p.body)}</p>
+                </div>
+                <p className="border-teal text-[12.5px] leading-snug text-ink sm:border-l-2 sm:pl-4">
+                  <span className="block text-[10.5px] font-bold tracking-[0.12em] text-teal uppercase">{t(m.pillars.inActivity)}</span>
+                  {t(p.activity)}
+                </p>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-4">
+            <p className="eyebrow text-teal">{t(m.pillars.essenceTitle)}</p>
+            <p className="mt-1.5 text-[14px] leading-relaxed text-ink">{t(m.pillars.essence)}</p>
+            <p className="mt-2 font-display text-[15px] font-bold text-purple">{brand(t(m.pillars.tagline))}</p>
+          </div>
+        </Sheet>
+
+        {/* 4 · ¿Por qué Concepción Pinula? */}
+        <Sheet n={4}>
           <Eyebrow>{t(m.why.eyebrow)}</Eyebrow>
           <H2>{t(m.why.title)}</H2>
           <div className="mt-6 grid gap-6 sm:grid-cols-[1fr_210px]">
@@ -191,7 +222,7 @@ export function Memoria({ lang }: { lang: Locale }) {
         </Sheet>
 
         {/* 4 · La jornada */}
-        <Sheet n={4}>
+        <Sheet n={5}>
           <Eyebrow>{t(m.activity.eyebrow)}</Eyebrow>
           <H2>{t(m.activity.title)}</H2>
           <p className="mt-2 font-bold text-teal">{t(m.activity.meta)}</p>
@@ -214,7 +245,7 @@ export function Memoria({ lang }: { lang: Locale }) {
         </Sheet>
 
         {/* 5 · Cifras y voluntarios */}
-        <Sheet n={5}>
+        <Sheet n={6}>
           <Eyebrow>{t(m.numbers.eyebrow)}</Eyebrow>
           <H2>{t(m.numbers.title)}</H2>
           <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -242,7 +273,7 @@ export function Memoria({ lang }: { lang: Locale }) {
         </Sheet>
 
         {/* 6 · Estado de ingresos y egresos */}
-        <Sheet n={6}>
+        <Sheet n={7}>
           <Eyebrow>{t(f.eyebrow)}</Eyebrow>
           <H2>{t(f.title)}</H2>
           <p className="mt-3 text-[13px] text-purple-muted">{t(f.intro)}</p>
@@ -285,7 +316,7 @@ export function Memoria({ lang }: { lang: Locale }) {
         </Sheet>
 
         {/* 7 · Uso de los fondos */}
-        <Sheet n={7}>
+        <Sheet n={8}>
           <Eyebrow>{t(f.eyebrow)}</Eyebrow>
           <H2>{t(f.labels.breakdown)}</H2>
           <div className="mt-8 grid gap-3 sm:grid-cols-3">
@@ -316,7 +347,7 @@ export function Memoria({ lang }: { lang: Locale }) {
         </Sheet>
 
         {/* 8 · Aportes en especie */}
-        <Sheet n={8}>
+        <Sheet n={9}>
           <Eyebrow>{t(m.inKind.eyebrow)}</Eyebrow>
           <H2>{t(m.inKind.title)}</H2>
           <p className="mt-3 text-[15px] text-purple-muted">{t(m.inKind.intro)}</p>
@@ -349,7 +380,7 @@ export function Memoria({ lang }: { lang: Locale }) {
         </Sheet>
 
         {/* 9 · Gracias */}
-        <Sheet n={9} dark>
+        <Sheet n={10} dark>
           <Image unoptimized src="/brand/logo-white.png" alt="Grow Together (GROW)" width={1275} height={522} className="h-12 w-auto self-start" />
           <h2 className="mt-12 font-display text-[38px] leading-[0.95] sm:text-[52px] font-extrabold tracking-[-0.04em]">{t(m.thanks.title)}</h2>
           <p className="mt-4 max-w-[52ch] text-[18px] leading-relaxed text-lilac">{t(m.thanks.body)}</p>

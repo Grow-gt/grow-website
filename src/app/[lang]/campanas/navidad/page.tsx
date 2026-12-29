@@ -45,7 +45,7 @@ export default async function ChristmasPage({ params }: PageProps<"/[lang]/campa
 
   return (
     <>
-      <Header lang={lang} nav={dict.nav} cta={dict.header.cta} a11y={dict.a11y} />
+      <Header lang={lang} nav={dict.nav} cta={dict.header.cta} portal={dict.header.portal} a11y={dict.a11y} />
       <main>
         <ChristmasHero t={t.hero} donateText={t.ways.items[0].whatsappText} email={t.email} />
         <ChristmasWhy t={t.why} />

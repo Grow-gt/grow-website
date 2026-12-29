@@ -53,6 +53,54 @@ export const memoria = {
     ),
   },
 
+  pillars: {
+    eyebrow: l("Nuestros pilares", "Our pillars"),
+    title: l("Crecer de forma integral", "Growing as a whole person"),
+    verse: l(
+      "«Y Jesús crecía en sabiduría y en estatura, y en gracia para con Dios y los hombres.»",
+      "“And Jesus grew in wisdom and stature, and in favor with God and man.”",
+    ),
+    verseRef: l("Lucas 2:52", "Luke 2:52"),
+    verseNote: l(
+      "Representa el crecimiento integral desde cuatro dimensiones: intelectual, física, espiritual y social.",
+      "It reflects holistic growth in four dimensions: intellectual, physical, spiritual and social.",
+    ),
+    inActivity: l("En la jornada", "At the outreach day"),
+    items: [
+      {
+        title: l("Bienestar emocional", "Emotional well-being"),
+        body: l("Fortalecer la autoestima, la identidad, la confianza y el sentido de propósito de cada persona.", "Strengthening each person's self-esteem, identity, confidence and sense of purpose."),
+        activity: l("Juguetes, piñatas y un show de payaso: una tarde de alegría para cerca de 100 niñas y niños.", "Toys, piñatas and a clown show: an afternoon of joy for about 100 children."),
+      },
+      {
+        title: l("Desarrollo educativo", "Education"),
+        body: l("Generar oportunidades de aprendizaje que permitan romper los ciclos generacionales de pobreza.", "Creating learning opportunities that break generational cycles of poverty."),
+        activity: l("25 bolsas de útiles escolares preparadas.", "25 school-supply bags prepared."),
+      },
+      {
+        title: l("Vida digna y bienestar físico", "A dignified life and physical well-being"),
+        body: l("Promover condiciones de vida saludables mediante el acceso a alimentación, agua segura y viviendas dignas.", "Promoting healthy living conditions through access to food, safe water and decent housing."),
+        activity: l("25 bolsas de víveres preparadas para familias.", "25 food bags prepared for families."),
+      },
+      {
+        title: l("Desarrollo económico sostenible", "Sustainable economic development"),
+        body: l("Desarrollar capacidades y habilidades productivas que permitan a las familias alcanzar autonomía económica.", "Building productive skills and abilities that help families achieve economic independence."),
+        activity: l("Lanzamos el fondo rotativo Mamás que emprenden; los primeros préstamos son un objetivo para 2027.", "We launched the Moms who start businesses revolving fund; the first loans are a goal for 2027."),
+      },
+      {
+        title: l("Fortalecimiento familiar y comunitario", "Strong families and communities"),
+        body: l("Construir comunidades unidas, solidarias y comprometidas con el bienestar de las futuras generaciones.", "Building united, caring communities committed to the well-being of future generations."),
+        activity: l("12 voluntarios y unas 150 personas de la comunidad reunidas en una misma tarde.", "12 volunteers and about 150 community members together in one afternoon."),
+      },
+    ],
+    essenceTitle: l("Nuestra esencia", "Our essence"),
+    essence: l(
+      "No buscamos únicamente suplir necesidades, sino sembrar esperanza. No queremos solamente entregar recursos, sino acompañar procesos de transformación. Creemos que cada persona ha sido creada por Dios con valor, dignidad, talentos y un propósito.",
+      "We don't only seek to meet needs, but to sow hope. We don't only want to hand out resources, but to walk alongside processes of transformation. We believe every person has been created by God with worth, dignity, talents and a purpose.",
+    ),
+    tagline: l("Grow Together — Creciendo juntos en fe, esperanza y propósito.", "Grow Together — Growing together in faith, hope and purpose."),
+  },
+
   why: {
     eyebrow: l("La comunidad", "The community"),
     title: l("¿Por qué Concepción Pinula?", "Why Concepción Pinula?"),

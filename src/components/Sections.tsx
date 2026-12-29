@@ -153,14 +153,14 @@ export function Why({ t }: { t: Dictionary["why"] }) {
           <p className="text-[19px] text-pretty text-purple-muted">{brand(t.body)}</p>
         </div>
         <p className="eyebrow reveal mt-16 mb-7 text-teal">{t.pillarsEyebrow}</p>
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {t.pillars.map((p, i) => (
             <div
               key={p.title}
               className="reveal flex flex-col gap-4 rounded-card bg-white p-[30px] transition-transform duration-200 hover:-translate-y-1"
             >
               <span aria-hidden className="h-4 w-4 rounded-full" style={{ background: pillarColors[i] }} />
-              <h3 className="font-display text-[28px] leading-[1.02] font-extrabold tracking-[-0.02em] text-purple">
+              <h3 className="font-display text-[23px] leading-[1.05] font-extrabold tracking-[-0.02em] text-purple">
                 {p.title}
               </h3>
               <p className="text-purple-muted">{p.body}</p>
@@ -194,7 +194,7 @@ export function Start({ t }: { t: Dictionary["start"] }) {
 export function Faith({ t }: { t: Dictionary["faith"] }) {
   return (
     <section aria-labelledby="fe-title" className="bg-lilac">
-      <div className={`reveal container-grow section-y ${twoCol} items-center`}>
+      <div className={`reveal container-grow section-y ${twoCol} items-center !pb-10`}>
         <div>
           <p className="eyebrow mb-3.5 text-teal">{t.eyebrow}</p>
           <h2 id="fe-title" className="h2-display text-purple">
@@ -204,6 +204,19 @@ export function Faith({ t }: { t: Dictionary["faith"] }) {
         <div>
           <p className="text-[19px] text-pretty text-purple-muted">{t.body}</p>
           {pageLinks.about && <ArrowLink href={pageLinks.about}>{t.link}</ArrowLink>}
+        </div>
+      </div>
+      <div className="container-grow grid grid-cols-[repeat(auto-fit,minmax(min(100%,420px),1fr))] gap-4 pb-[clamp(64px,9vw,120px)]">
+        <figure className="reveal flex flex-col gap-4 rounded-card bg-purple p-[clamp(28px,4vw,44px)] text-white">
+          <blockquote className="font-display text-[clamp(24px,2.6vw,32px)] leading-[1.15] font-bold tracking-[-0.01em]">
+            “{t.verse}”
+          </blockquote>
+          <figcaption className="font-bold text-turquoise">{t.verseRef}</figcaption>
+          <p className="text-[15px] text-on-purple-muted">{t.verseNote}</p>
+        </figure>
+        <div className="reveal flex flex-col gap-4 rounded-card bg-white p-[clamp(28px,4vw,44px)]">
+          <p className="eyebrow text-teal">{t.essenceTitle}</p>
+          <p className="text-[19px] leading-relaxed text-pretty text-purple-muted">{t.essence}</p>
         </div>
       </div>
     </section>

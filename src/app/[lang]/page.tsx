@@ -15,7 +15,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
   return (
     <>
-      <Header lang={lang} nav={dict.nav} cta={dict.header.cta} a11y={dict.a11y} />
+      <Header lang={lang} nav={dict.nav} cta={dict.header.cta} portal={dict.header.portal} a11y={dict.a11y} />
       <main>
         <Hero t={dict.hero} />
         <Why t={dict.why} />

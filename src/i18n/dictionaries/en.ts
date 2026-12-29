@@ -24,7 +24,7 @@ export const en: Dictionary = {
     language: "Language",
   },
   nav: ["About us", "How we work", "Campaigns", "Stories", "Transparency"],
-  header: { cta: "Get involved" },
+  header: { cta: "Get involved", portal: "Donor portal" },
   hero: {
     eyebrow: "Grow Together · Community development · Guatemala",
     title: "Opening doors. Growing together.",
@@ -37,14 +37,13 @@ export const en: Dictionary = {
     eyebrow: "Why we exist", // not in copy
     title: "No community grows alone.",
     body: "And no one knows the path better than the people walking it. At Grow Together (GROW) we listen, walk alongside and bring efforts together so that development starts from within and goes far.",
-    pillarsEyebrow: "What we champion", // not in copy
+    pillarsEyebrow: "Our pillars",
     pillars: [
-      { title: "Opportunity", body: "Education, training and income that open real doors." },
-      { title: "Accompaniment", body: "We stand beside people and listen before we propose." },
-      {
-        title: "Partnerships",
-        body: "We connect communities with those who can help: professionals, companies, churches and institutions.",
-      },
+      { title: "Emotional well-being", body: "Strengthening each person's self-esteem, identity, confidence and sense of purpose." },
+      { title: "Education", body: "Creating learning opportunities that break generational cycles of poverty." },
+      { title: "A dignified life and physical well-being", body: "Promoting healthy living conditions through access to food, safe water and decent housing." },
+      { title: "Sustainable economic development", body: "Building productive skills and abilities that help families achieve economic independence." },
+      { title: "Strong families and communities", body: "Building united, caring communities committed to the well-being of future generations." },
     ],
   },
   how: {
@@ -83,6 +82,11 @@ export const en: Dictionary = {
     title: "Moved by love for our neighbor.",
     body: "We are a nonprofit organization with Christian values. We also believe in the command to love one another, which is why our doors are open to everyone, whatever their faith or beliefs.",
     link: "Learn more about us",
+    verse: "And Jesus grew in wisdom and stature, and in favor with God and man.",
+    verseRef: "Luke 2:52",
+    verseNote: "It reflects holistic growth in four dimensions: intellectual, physical, spiritual and social.",
+    essenceTitle: "Our essence",
+    essence: "We don't only seek to meet needs, but to sow hope. We don't only want to hand out resources, but to walk alongside processes of transformation. We believe every person has been created by God with worth, dignity, talents and a purpose.",
   },
   transparency: {
     eyebrow: "Transparency",
@@ -177,7 +181,7 @@ export const en: Dictionary = {
     cta: "Get involved",
   },
   footer: {
-    tagline: "Opening doors. Growing together.",
+    tagline: "Growing together in faith, hope and purpose.",
     legal: "© 2026 Grow Together · Guatemala · Nonprofit organization",
     privacy: "Privacy notice",
     columns: [

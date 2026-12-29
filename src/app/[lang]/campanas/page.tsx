@@ -35,7 +35,7 @@ export default async function CampaignsPage({ params }: PageProps<"/[lang]/campa
 
   return (
     <>
-      <Header lang={lang} nav={dict.nav} cta={dict.header.cta} a11y={dict.a11y} />
+      <Header lang={lang} nav={dict.nav} cta={dict.header.cta} portal={dict.header.portal} a11y={dict.a11y} />
       <main>
         <Campaigns t={dict.campaigns} lang={lang} headingLevel="h1" />
       </main>
