@@ -169,7 +169,7 @@ export async function listDonations(lang: Locale) {
   return db().query.donations.findMany({
     orderBy: [desc(donations.receivedOn), desc(donations.createdAt)],
     with: {
-      donor: { columns: { name: true, email: true } },
+      donor: { columns: { name: true, email: true, phone: true } },
       activity: { columns: { title: true } },
     },
   });

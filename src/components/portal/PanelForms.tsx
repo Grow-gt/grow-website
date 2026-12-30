@@ -232,9 +232,10 @@ export function DonorForm({
     >
       <input type="hidden" name="lang" value={lang} />
       <p className="text-[15px] text-purple-muted sm:col-span-2">
-        Basta con el correo y su aporte: al entrar por primera vez, el donante
-        completa su nombre, país y teléfono, responde la encuesta y ya ve cuánto
-        ha donado.
+        Basta con el correo <b>o</b> el WhatsApp y su aporte: si invitas por
+        correo, escribe el correo; si invitas por WhatsApp, el teléfono. Al
+        entrar por primera vez, el donante completa lo que falte, responde la
+        encuesta y ya ve cuánto ha donado.
       </p>
       <label className={`${labelCls} sm:col-span-2`}>
         Nombre{" "}
@@ -244,8 +245,11 @@ export function DonorForm({
         <input name="name" autoComplete="off" className={inputCls} />
       </label>
       <label className={labelCls}>
-        Correo
-        <input name="email" type="email" required className={inputCls} />
+        <span>
+          Correo{" "}
+          <span className={hintCls}>(obligatorio si invitas por correo)</span>
+        </span>
+        <input name="email" type="email" className={inputCls} />
       </label>
       <label className={labelCls}>
         Idioma del portal y los mensajes
@@ -345,14 +349,15 @@ export function BulkDonorForm({
           <p>
             Copia las filas desde Excel o Google Sheets y pégalas aquí, o sube
             un archivo <b>.csv</b>. Columnas, en este orden:{" "}
-            <b>correo · monto · moneda · nombre · teléfono · idioma</b>. Solo el
-            correo es obligatorio; si la primera fila tiene esos títulos, las
+            <b>correo · monto · moneda · nombre · teléfono · idioma</b>. Cada
+            fila necesita el correo (si invitas por correo) o el teléfono (si
+            invitas por WhatsApp); si la primera fila tiene esos títulos, las
             columnas pueden ir en cualquier orden.
           </p>
           <p className="mt-1">
             Moneda: GTQ o USD (si está vacía, GTQ). Idioma: es o en. Teléfono de
-            8 dígitos sin código = Guatemala (+502). Los correos que ya existen
-            no se tocan.
+            8 dígitos sin código = Guatemala (+502). Los correos o teléfonos que
+            ya existen no se tocan.
           </p>
         </div>
         <label className={`${labelCls} sm:col-span-2`}>
@@ -471,7 +476,12 @@ export function DonationForm({
   funds,
 }: {
   lang: Locale;
-  donors: { id: string; name: string; email: string }[];
+  donors: {
+    id: string;
+    name: string;
+    email: string | null;
+    phone: string | null;
+  }[];
   activities: { id: string; title: string }[];
   funds: string[];
 }) {
@@ -493,7 +503,7 @@ export function DonationForm({
           </option>
           {donors.map((d) => (
             <option key={d.id} value={d.id}>
-              {d.name ? `${d.name} · ${d.email}` : d.email}
+              {[d.name, d.email ?? d.phone].filter(Boolean).join(" · ")}
             </option>
           ))}
         </select>

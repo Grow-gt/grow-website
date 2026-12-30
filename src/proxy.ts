@@ -1,6 +1,12 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse, type NextRequest } from "next/server";
-import { defaultLocale, hasLocale, LOCALE_COOKIE, locales, type Locale } from "@/i18n/config";
+import {
+  defaultLocale,
+  hasLocale,
+  LOCALE_COOKIE,
+  locales,
+  type Locale,
+} from "@/i18n/config";
 
 /** Elige el idioma: 1) cookie del selector, 2) Accept-Language, 3) español. */
 function pickLocale(request: NextRequest): Locale {
@@ -25,14 +31,21 @@ function pickLocale(request: NextRequest): Locale {
 // ingreso y registro). La autorización fina (donante / administrador) se
 // vuelve a comprobar en cada página y Server Action.
 const isPrivate = createRouteMatcher(["/:lang/portal(.*)", "/:lang/panel(.*)"]);
-const isAuthPage = createRouteMatcher(["/:lang/portal/ingresar(.*)", "/:lang/portal/registro(.*)"]);
+const isAuthPage = createRouteMatcher([
+  "/:lang/portal/ingresar(.*)",
+  "/:lang/portal/registro(.*)",
+  // Activación de quien fue invitado solo por WhatsApp (aún sin cuenta).
+  "/:lang/portal/activar(.*)",
+]);
 
 export default clerkMiddleware(async (auth, request) => {
   const { pathname } = request.nextUrl;
 
   // Las URL con idioma nunca se redirigen: los rastreadores deben poder
   // visitar /es y /en sin importar sus cabeceras.
-  const lang = locales.find((l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`));
+  const lang = locales.find(
+    (l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`),
+  );
   if (!lang) {
     const url = request.nextUrl.clone();
     url.pathname = `/${pickLocale(request)}${pathname === "/" ? "" : pathname}`;

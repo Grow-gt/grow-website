@@ -70,7 +70,16 @@ const donorSchema = z.object({
     (v) => v === "" || v.length >= 2,
     "Revisa el nombre (o déjalo vacío para que lo complete el donante).",
   ),
-  email: z.email("Revisa el correo.").transform((v) => v.toLowerCase()),
+  // Opcional: un donante puede registrarse solo con WhatsApp.
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .refine(
+      (v) => v === "" || z.email().safeParse(v).success,
+      "Revisa el correo.",
+    )
+    .transform((v) => v || null),
   country: z.string().nullable(),
   phone: z.string().nullable(),
   notes: optional(),
@@ -78,6 +87,23 @@ const donorSchema = z.object({
   language: z.enum(["es", "en"]),
 });
 type DonorInput = z.infer<typeof donorSchema>;
+
+const hasPhone = (phone: string | null) =>
+  (phone ?? "").replace(/\D/g, "").length >= 8;
+
+/** El dato de contacto obligatorio depende de por dónde se invita. */
+function contactError(
+  mode: InviteMode,
+  email: string | null,
+  phone: string | null,
+) {
+  if (mode === "email" && !email)
+    return "Para invitar por correo, escribe el correo.";
+  if (mode === "whatsapp" && !hasPhone(phone))
+    return "Para invitar por WhatsApp, escribe el número de teléfono con su código de país.";
+  if (!email && !hasPhone(phone)) return "Escribe el correo o el teléfono.";
+  return null;
+}
 
 /** Detalles comunes de un aporte (destino, medio, fecha). */
 const donationDetailsSchema = z.object({
@@ -139,7 +165,8 @@ async function createInvitation(
 
 /** Enlace de WhatsApp con el mensaje de invitación, en el idioma del donante. */
 async function whatsappLink(
-  link: string,
+  /** Invitación de Clerk; null si aún no tiene correo (el enlace abre la página para activarlo). */
+  link: string | null,
   d: { id: string; name: string; phone: string | null; language: Locale },
 ) {
   // Enlace corto en nuestro dominio: se ve confiable y muestra la vista previa de Grow Together.
@@ -168,9 +195,14 @@ async function createDonorRecord(
   first: FirstDonation | null,
   mode: InviteMode,
 ): Promise<CreateResult> {
-  const exists = await db().query.donors.findFirst({
-    where: eq(donors.email, data.email),
-  });
+  // Sin correo, se identifica por el teléfono para no duplicarlo.
+  const exists = data.email
+    ? await db().query.donors.findFirst({ where: eq(donors.email, data.email) })
+    : data.phone
+      ? await db().query.donors.findFirst({
+          where: eq(donors.phone, data.phone),
+        })
+      : undefined;
   if (exists) return { status: "exists", name: exists.name };
   const [created] = await db()
     .insert(donors)
@@ -182,11 +214,10 @@ async function createDonorRecord(
       .values({ ...first, donorId: created.id });
   if (mode === "none") return { status: "created", name: data.name };
   try {
-    const link = await createInvitation(
-      data.email,
-      data.language,
-      mode === "email",
-    );
+    // Por correo siempre hay correo (lo exige contactError). Por WhatsApp puede no haberlo.
+    const link = data.email
+      ? await createInvitation(data.email, data.language, mode === "email")
+      : null;
     return {
       status: "created",
       name: data.name,
@@ -224,6 +255,8 @@ export async function createDonor(
   });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message };
   const data = parsed.data;
+  const contact = contactError(mode, data.email, data.phone);
+  if (contact) return { error: contact };
 
   // Aporte: solo si se escribió un monto.
   let first: FirstDonation | null = null;
@@ -242,7 +275,11 @@ export async function createDonor(
   const r = await createDonorRecord(data, first, mode);
   revalidatePath(`/${lang}/panel`, "layout");
   if (r.status === "exists")
-    return { error: "Ya existe un donante con ese correo." };
+    return {
+      error: data.email
+        ? "Ya existe un donante con ese correo."
+        : "Ya existe un donante con ese teléfono.",
+    };
   if (r.status === "inviteFailed")
     return {
       error:
@@ -256,7 +293,7 @@ export async function createDonor(
   return {
     ok: `${parts.join(" ")}.`,
     waLink: r.waLink,
-    waName: data.name || data.email,
+    waName: data.name || data.email || data.phone || "",
   };
 }
 
@@ -264,6 +301,7 @@ export async function createDonor(
 
 export type BulkRow = {
   line: number;
+  /** Correo o, si no hay, teléfono. */
   email: string;
   name: string;
   result: string;
@@ -310,6 +348,16 @@ export async function importDonors(
   }));
   let created = 0;
   for (const r of rows) {
+    const contact = contactError(mode, r.email, r.phone);
+    if (contact) {
+      out.push({
+        line: r.line,
+        email: r.email ?? r.phone ?? "",
+        name: r.name,
+        result: `⚠️ ${contact}`,
+      });
+      continue;
+    }
     const first: FirstDonation | null =
       r.amount === null
         ? null
@@ -336,7 +384,7 @@ export async function importDonors(
     if (res.status === "created") created++;
     out.push({
       line: r.line,
-      email: r.email,
+      email: r.email ?? r.phone ?? "",
       name: r.name,
       waLink: res.waLink,
       result:
@@ -396,22 +444,28 @@ export async function deleteDonor(fd: FormData) {
     .toLowerCase()
     .split(",")
     .map((e) => e.trim());
-  if (team.includes(donor.email) || donor.email === admin.email) return;
+  if (
+    donor.email &&
+    (team.includes(donor.email) || donor.email === admin.email)
+  )
+    return;
 
   // Donaciones e invite_links se borran en cascada.
   await db().delete(donors).where(eq(donors.id, id));
-  await db().delete(surveys).where(eq(surveys.email, donor.email));
+  if (!donor.email) return revalidatePath(`/${lang}/panel`, "layout");
+  const email = donor.email;
+  await db().delete(surveys).where(eq(surveys.email, email));
   try {
     const client = await clerkClient();
     const { data: invs } = await client.invitations.getInvitationList({
       status: "pending",
-      query: donor.email,
+      query: email,
     });
     for (const inv of invs)
-      if (inv.emailAddress.toLowerCase() === donor.email)
+      if (inv.emailAddress.toLowerCase() === email)
         await client.invitations.revokeInvitation(inv.id);
     const { data: users } = await client.users.getUserList({
-      emailAddress: [donor.email],
+      emailAddress: [email],
     });
     for (const u of users) await client.users.deleteUser(u.id);
   } catch {
@@ -425,7 +479,7 @@ export async function inviteDonor(fd: FormData) {
   await requireAdmin(lang);
   const id = z.uuid().parse(fd.get("id"));
   const donor = await db().query.donors.findFirst({ where: eq(donors.id, id) });
-  if (!donor) return;
+  if (!donor?.email) return;
   await createInvitation(donor.email, donor.language, true);
   await db()
     .update(donors)
@@ -446,7 +500,9 @@ export async function whatsappInvite(
   const donor = await db().query.donors.findFirst({ where: eq(donors.id, id) });
   if (!donor) return { error: "No encontramos al donante." };
   try {
-    const link = await createInvitation(donor.email, donor.language, false);
+    const link = donor.email
+      ? await createInvitation(donor.email, donor.language, false)
+      : null;
     await db()
       .update(donors)
       .set({ invitedAt: new Date() })

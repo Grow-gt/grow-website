@@ -10,8 +10,12 @@ import { boolean, date, index, jsonb, numeric, pgTable, text, timestamp, uuid } 
 
 export const donors = pgTable("donors", {
   id: uuid("id").primaryKey().defaultRandom(),
-  /** Siempre en minúsculas: es la llave para enlazar con el login. */
-  email: text("email").notNull().unique(),
+  /**
+   * Siempre en minúsculas: es la llave para enlazar con el login. Puede faltar
+   * si el equipo lo registró solo con WhatsApp: lo escribe el donante al activar
+   * su enlace de invitación.
+   */
+  email: text("email").unique(),
   /** Vacío si el equipo solo precargó el correo: lo completa el donante al entrar. */
   name: text("name").notNull().default(""),
   country: text("country"),
@@ -113,7 +117,8 @@ export const surveys = pgTable("surveys", {
  */
 export const inviteLinks = pgTable("invite_links", {
   code: text("code").primaryKey(),
-  url: text("url").notNull(),
+  /** Invitación de Clerk; null = donante sin correo: el enlace abre la página para activarlo. */
+  url: text("url"),
   donorId: uuid("donor_id")
     .notNull()
     .references(() => donors.id, { onDelete: "cascade" }),

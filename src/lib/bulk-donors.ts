@@ -3,14 +3,14 @@
 //
 // Columnas (en este orden si no hay encabezado):
 //   correo | monto | moneda | nombre | teléfono | idioma
-// Solo el correo es obligatorio. Si la primera fila es un encabezado, se usan
+// Hace falta el correo o el teléfono. Si la primera fila es un encabezado, se usan
 // sus nombres para ubicar cada columna (en cualquier orden).
 
 import type { Currency } from "@/db";
 
 export type BulkParsed = {
   line: number;
-  email: string;
+  email: string | null;
   amount: number | null;
   currency: Currency;
   name: string;
@@ -147,31 +147,48 @@ export function parseBulk(raw: string): {
       const idx = order.indexOf(f);
       return idx >= 0 ? (cells[idx] ?? "") : "";
     };
-    const email = get("email").toLowerCase();
-    if (!emailRe.test(email))
-      return errors.push({ line, email, error: "Correo no válido" });
-    if (seen.has(email))
-      return errors.push({ line, email, error: "Correo repetido en la carga" });
-    seen.add(email);
+    // Correo o teléfono: basta uno de los dos (el modo de invitación decide cuál es obligatorio).
+    const emailRaw = get("email").toLowerCase();
+    const phone = parsePhone(get("phone"));
+    const id = emailRaw || phone || "";
+    const email = emailRaw || null;
+    if (email && !emailRe.test(email))
+      return errors.push({ line, email: id, error: "Correo no válido" });
+    if (!email && !phone)
+      return errors.push({
+        line,
+        email: id,
+        error: "Falta el correo o el teléfono",
+      });
+    const key = email ?? `tel:${phone}`;
+    if (seen.has(key))
+      return errors.push({
+        line,
+        email: id,
+        error: email
+          ? "Correo repetido en la carga"
+          : "Teléfono repetido en la carga",
+      });
+    seen.add(key);
 
     const amountRaw = get("amount");
     const amount = parseAmount(amountRaw);
     if (amount === "bad")
       return errors.push({
         line,
-        email,
+        email: id,
         error: `Monto no válido («${amountRaw}»)`,
       });
     const currency = parseCurrency(get("currency"), amountRaw);
     if (currency === "bad")
       return errors.push({
         line,
-        email,
+        email: id,
         error: `Moneda no válida («${get("currency")}»): usa GTQ o USD`,
       });
     const name = get("name").slice(0, 160);
     if (name && name.length < 2)
-      return errors.push({ line, email, error: "Nombre demasiado corto" });
+      return errors.push({ line, email: id, error: "Nombre demasiado corto" });
 
     rows.push({
       line,
@@ -179,7 +196,7 @@ export function parseBulk(raw: string): {
       amount,
       currency,
       name,
-      phone: parsePhone(get("phone")),
+      phone,
       language: parseLanguage(get("language")),
     });
   });

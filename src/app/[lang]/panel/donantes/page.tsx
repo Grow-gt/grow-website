@@ -77,7 +77,11 @@ async function Content({
                     </span>
                   )}
                 </td>
-                <td className={td}>{d.email}</td>
+                <td className={td}>
+                  {d.email ?? (
+                    <span className="text-purple-muted">Solo WhatsApp</span>
+                  )}
+                </td>
                 <td className={td}>
                   <span className="block">
                     {d.country ?? "—"} · {d.phone ?? "—"}
@@ -148,7 +152,7 @@ async function Content({
                     <input type="hidden" name="lang" value={lang} />
                     <input type="hidden" name="id" value={d.id} />
                     <ConfirmButton
-                      message={`¿Seguro que quieres eliminar a ${d.name || d.email}? Se borran también sus ${d.count} donación(es), su encuesta y su acceso al portal. No se puede deshacer.`}
+                      message={`¿Seguro que quieres eliminar a ${d.name || d.email || d.phone}? Se borran también sus ${d.count} donación(es), su encuesta y su acceso al portal. No se puede deshacer.`}
                     >
                       Eliminar
                     </ConfirmButton>

@@ -53,7 +53,12 @@ async function Content({
       ) : (
         <DonationForm
           lang={lang}
-          donors={donorRows.map(({ id, name, email }) => ({ id, name, email }))}
+          donors={donorRows.map(({ id, name, email, phone }) => ({
+            id,
+            name,
+            email,
+            phone,
+          }))}
           activities={activityRows.map(({ id, title }) => ({ id, title }))}
           funds={funds}
         />
@@ -81,11 +86,11 @@ async function Content({
                 </td>
                 <td className={td}>
                   <span className="font-bold">
-                    {r.donor.name || r.donor.email}
+                    {r.donor.name || r.donor.email || r.donor.phone}
                   </span>
                   <br />
                   <span className="text-sm text-purple-muted">
-                    {r.donor.email}
+                    {r.donor.email ?? r.donor.phone}
                   </span>
                 </td>
                 <td className={td}>{r.activity?.title ?? r.fund ?? "—"}</td>
@@ -105,7 +110,7 @@ async function Content({
                     <input type="hidden" name="lang" value={lang} />
                     <input type="hidden" name="id" value={r.id} />
                     <ConfirmButton
-                      message={`¿Seguro que quieres eliminar esta donación de ${r.donor.name || r.donor.email} (${formatMoney(Number(r.amount), r.currency, lang)})? No se puede deshacer.`}
+                      message={`¿Seguro que quieres eliminar esta donación de ${r.donor.name || r.donor.email || r.donor.phone} (${formatMoney(Number(r.amount), r.currency, lang)})? No se puede deshacer.`}
                     >
                       Eliminar
                     </ConfirmButton>

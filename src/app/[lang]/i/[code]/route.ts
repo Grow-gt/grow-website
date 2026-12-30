@@ -42,7 +42,10 @@ export async function GET(
       })
     : undefined;
   // Enlace desconocido: al ingreso normal del portal.
-  const target = link?.url ?? `${origin}/${lang}/portal/ingresar`;
+  // Con invitación de Clerk: directo a ella. Sin correo todavía: página para activarlo.
+  const target = link
+    ? (link.url ?? `${origin}/${lang}/portal/activar/${code}`)
+    : `${origin}/${lang}/portal/ingresar`;
   const t = text[lang];
   const image = `${origin}/informes/memoria-2026/portada.jpg`;
 
